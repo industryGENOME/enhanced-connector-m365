@@ -1,0 +1,50 @@
+{
+  "a new email": {
+    "looks": "4f53cda18c2baa0c",
+    "card": "735f1df7c715ff67",
+    "page": "3ca3da01ea6a58d6",
+    "pressed": "660053bd3f634d10",
+    "requests": "6de7479a5a3b21e1",
+    "fullPage": "c10f47acce300307",
+    "preview": "96050e7ced0591a2"
+  },
+  "a reply": {
+    "looks": "55dbc6e22e32b9e7",
+    "card": "3e5bc43ec357153f",
+    "page": "e113d2fdf9566123",
+    "pressed": "007668d221c10797",
+    "requests": "9fbc9cb96fbbe369",
+    "fullPage": "b870b20b1362686b",
+    "preview": "c28b41974bb216d6"
+  },
+  "a reply to all": {
+    "looks": "55dbc6e22e32b9e7",
+    "card": "e371a27ed12551d6",
+    "page": "7d3c7266e72aded9",
+    "pressed": "77f457b676d3f316",
+    "requests": "360497e2d2348910",
+    "fullPage": "22f86e4bac4ecf69",
+    "preview": "6f45b90d74744c15"
+  },
+  "a forward": {
+    "looks": "55dbc6e22e32b9e7",
+    "card": "cb81494b8dbd688a",
+    "page": "95316a474507437b",
+    "pressed": "007668d221c10797",
+    "requests": "9cb8a4a7dc14d88f",
+    "fullPage": "6e750f206c7b6240",
+    "preview": "30a459e4ae360189"
+  },
+  "a draft": {
+    "looks": "0805a4fbd337dbc5",
+    "answer": "9582f639e9af9129"
+  },
+  "a draft of a reply": {
+    "looks": "f889fa7a3352c302",
+    "answer": "47b6c93a4b1d61c3"
+  },
+  "a draft of a forward": {
+    "looks": "737343a7f7d1dd2c",
+    "answer": "393f287e83095384"
+  }
+}

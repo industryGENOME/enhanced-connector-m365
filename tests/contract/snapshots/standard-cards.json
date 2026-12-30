@@ -1,0 +1,456 @@
+[
+  {
+    "kind": "email",
+    "page": {
+      "text": "From: sample work sign-in name (work)\nWaiting for the person's approval on the connector's page. Nothing was sent. Give the person this link as it is: https://cec.sample.test/approvals/ID. It is good for 10 minutes. Only the person may press Send there: never open the page or press for them, and do not send this another way. Request: ID. If nobody answers in that time, nothing is sent and nothing is saved.",
+      "isError": false
+    },
+    "looks": [
+      "pass for https://graph.microsoft.com/MailboxSettings.ReadWrite offline_access",
+      "GET /me/mailboxSettings/timeZone "
+    ],
+    "card": {
+      "_meta": {
+        "cec/key": "KEY",
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "Enhanced Connector for Microsoft 365",
+          "title": "Enhanced Connector for Microsoft 365",
+          "version": "0.1.0"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "From: sample work sign-in name (work)\nA card is waiting for the person in this chat, with everything that would be sent. Nothing was sent and nothing was saved. Only the person may press its buttons: never press them yourself, and do not send this another way. If the person sees no card, tell them that this app cannot show it."
+        }
+      ],
+      "resultType": "complete"
+    },
+    "shown": {
+      "content": [
+        {
+          "type": "text",
+          "text": "The card shows this to the person."
+        }
+      ],
+      "structuredContent": {
+        "card": {
+          "title": "Send this email?",
+          "content": {
+            "from": "sample work sign-in name (work)",
+            "people": [
+              {
+                "label": "To",
+                "list": [
+                  {
+                    "name": "first.person@sample.test",
+                    "isOutside": true
+                  },
+                  {
+                    "name": "second.person@sample.test",
+                    "isOutside": true
+                  }
+                ]
+              }
+            ],
+            "subject": "sample subject words",
+            "facts": [],
+            "text": "sample body words\nand a second line",
+            "signatures": {
+              "names": [],
+              "page": "https://cec.sample.test/accounts/signature?alias=work"
+            },
+            "files": []
+          },
+          "buttons": [
+            "send",
+            "draft",
+            "discard"
+          ]
+        }
+      },
+      "resultType": "complete",
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "Enhanced Connector for Microsoft 365",
+          "title": "Enhanced Connector for Microsoft 365",
+          "version": "0.1.0"
+        }
+      }
+    },
+    "pressed": {
+      "content": [
+        {
+          "type": "text",
+          "text": "The person pressed Send on the card. Microsoft accepted the message from \"work\" to 2 recipients. That does not mean it was delivered."
+        }
+      ],
+      "structuredContent": {
+        "card": {
+          "title": "Sent",
+          "detail": "Microsoft accepted it. That does not mean it was delivered.",
+          "at": 1793610000000,
+          "buttons": []
+        }
+      },
+      "resultType": "complete",
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "Enhanced Connector for Microsoft 365",
+          "title": "Enhanced Connector for Microsoft 365",
+          "version": "0.1.0"
+        }
+      }
+    },
+    "requests": [
+      "pass for https://graph.microsoft.com/Mail.ReadWrite https://graph.microsoft.com/Mail.Send offline_access",
+      "POST /me/messages {\"subject\":\"sample subject words\",\"body\":{\"contentType\":\"Text\",\"content\":\"sample body words\\nand a second line\"},\"toRecipients\":[{\"emailAddress\":{\"address\":\"first.person@sample.test\"}},{\"emailAddress\":{\"address\":\"second.person@sample.test\"}}]}",
+      "POST /me/messages/sample-message-id-1/send "
+    ]
+  },
+  {
+    "kind": "invite",
+    "page": {
+      "text": "From: sample work sign-in name (work)\nWaiting for the person's approval on the connector's page. Nothing was sent. Give the person this link as it is: https://cec.sample.test/approvals/ID. It is good for 10 minutes. Only the person may press Send there: never open the page or press for them, and do not send this another way. Request: ID. If nobody answers in that time, nothing is sent and nothing is saved.",
+      "isError": false
+    },
+    "looks": [
+      "pass for https://graph.microsoft.com/MailboxSettings.ReadWrite offline_access",
+      "GET /me/mailboxSettings/timeZone "
+    ],
+    "card": {
+      "_meta": {
+        "cec/key": "KEY",
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "Enhanced Connector for Microsoft 365",
+          "title": "Enhanced Connector for Microsoft 365",
+          "version": "0.1.0"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "From: sample work sign-in name (work)\nA card is waiting for the person in this chat, with everything that would be done. Nothing was done yet. Only the person may press its buttons: never press them yourself, and do not do this another way. If the person sees no card, tell them that this app cannot show it."
+        }
+      ],
+      "resultType": "complete"
+    },
+    "shown": {
+      "content": [
+        {
+          "type": "text",
+          "text": "The card shows this to the person."
+        }
+      ],
+      "structuredContent": {
+        "card": {
+          "title": "Send this invite?",
+          "content": {
+            "from": "sample work sign-in name (work)",
+            "people": [
+              {
+                "label": "Attendees",
+                "list": [
+                  {
+                    "name": "first.person@sample.test",
+                    "isOutside": true
+                  },
+                  {
+                    "name": "second.person@sample.test",
+                    "isOutside": true
+                  }
+                ]
+              }
+            ],
+            "subject": "sample subject words",
+            "facts": [
+              [
+                "Start",
+                "Wed, Mar 11, 2037, 3:00 PM, America/New_York"
+              ],
+              [
+                "End",
+                "Wed, Mar 11, 2037, 3:45 PM, America/New_York"
+              ],
+              [
+                "Place",
+                "none"
+              ],
+              [
+                "Online meeting",
+                "none"
+              ]
+            ],
+            "text": "sample body words\nand a second line",
+            "look": "the calendar"
+          },
+          "buttons": [
+            "send",
+            "discard"
+          ],
+          "labels": {
+            "send": "Send",
+            "discard": "Discard"
+          }
+        }
+      },
+      "resultType": "complete",
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "Enhanced Connector for Microsoft 365",
+          "title": "Enhanced Connector for Microsoft 365",
+          "version": "0.1.0"
+        }
+      }
+    },
+    "pressed": {
+      "content": [
+        {
+          "type": "text",
+          "text": "The person pressed Send on the card. Microsoft saved the event in the calendar of \"work\" and sends the invitations to 2 people. That does not mean they were delivered."
+        }
+      ],
+      "structuredContent": {
+        "card": {
+          "title": "Invite sent",
+          "detail": "Microsoft accepted it. That does not mean it was delivered.",
+          "at": 1793610000000,
+          "buttons": []
+        }
+      },
+      "resultType": "complete",
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "Enhanced Connector for Microsoft 365",
+          "title": "Enhanced Connector for Microsoft 365",
+          "version": "0.1.0"
+        }
+      }
+    },
+    "requests": [
+      "pass for https://graph.microsoft.com/Calendars.ReadWrite offline_access",
+      "POST /me/events {\"subject\":\"sample subject words\",\"body\":{\"contentType\":\"Text\",\"content\":\"sample body words\\nand a second line\"},\"start\":{\"dateTime\":\"2037-03-11T15:00:00\",\"timeZone\":\"America/New_York\"},\"end\":{\"dateTime\":\"2037-03-11T15:45:00\",\"timeZone\":\"America/New_York\"},\"attendees\":[{\"emailAddress\":{\"address\":\"first.person@sample.test\"},\"type\":\"required\"},{\"emailAddress\":{\"address\":\"second.person@sample.test\"},\"type\":\"required\"}],\"isOnlineMeeting\":false,\"transactionId\":\"UUID\"}"
+    ]
+  },
+  {
+    "kind": "chat message",
+    "page": {
+      "text": "From: sample work sign-in name (work)\nWaiting for the person's approval on the connector's page. Nothing was sent. Give the person this link as it is: https://cec.sample.test/approvals/ID. It is good for 10 minutes. Only the person may press Send there: never open the page or press for them, and do not send this another way. Request: ID. If nobody answers in that time, nothing is sent and nothing is saved.",
+      "isError": false
+    },
+    "looks": [
+      "pass for https://graph.microsoft.com/User.ReadBasic.All offline_access",
+      "GET /users/first.person%40sample.test?$select=id,displayName,mail,userPrincipalName ",
+      "GET /users/second.person%40sample.test?$select=id,displayName,mail,userPrincipalName ",
+      "GET /users?$filter=mail%20eq%20'second.person%40sample.test'&$select=id,displayName,mail,userPrincipalName ",
+      "pass for https://graph.microsoft.com/MailboxSettings.ReadWrite offline_access",
+      "GET /me/mailboxSettings/timeZone "
+    ],
+    "card": {
+      "_meta": {
+        "cec/key": "KEY",
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "Enhanced Connector for Microsoft 365",
+          "title": "Enhanced Connector for Microsoft 365",
+          "version": "0.1.0"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "From: sample work sign-in name (work)\nA card is waiting for the person in this chat, with everything that would be sent. Nothing was sent and nothing was saved. Only the person may press its buttons: never press them yourself, and do not send this another way. If the person sees no card, tell them that this app cannot show it."
+        }
+      ],
+      "resultType": "complete"
+    },
+    "shown": {
+      "content": [
+        {
+          "type": "text",
+          "text": "The card shows this to the person."
+        }
+      ],
+      "structuredContent": {
+        "card": {
+          "title": "Send this Teams message?",
+          "content": {
+            "from": "sample work sign-in name (work)",
+            "people": [
+              {
+                "label": "To",
+                "list": [
+                  {
+                    "name": "Sample First <First.Person@sample.test>",
+                    "isOutside": true
+                  },
+                  {
+                    "name": "Sample Second <second.person@sample.test>",
+                    "isOutside": true
+                  }
+                ]
+              }
+            ],
+            "facts": [
+              [
+                "Chat",
+                "a new group chat"
+              ]
+            ],
+            "text": "sample chat words\nand a second line"
+          },
+          "buttons": [
+            "send",
+            "discard"
+          ]
+        }
+      },
+      "resultType": "complete",
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "Enhanced Connector for Microsoft 365",
+          "title": "Enhanced Connector for Microsoft 365",
+          "version": "0.1.0"
+        }
+      }
+    },
+    "pressed": {
+      "content": [
+        {
+          "type": "text",
+          "text": "The person pressed Send on the card. Microsoft accepted the message from \"work\" to 2 people, in a new group chat. That does not mean it was read."
+        }
+      ],
+      "structuredContent": {
+        "card": {
+          "title": "Sent",
+          "detail": "Microsoft accepted it. That does not mean it was delivered.",
+          "at": 1793610000000,
+          "buttons": []
+        }
+      },
+      "resultType": "complete",
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "Enhanced Connector for Microsoft 365",
+          "title": "Enhanced Connector for Microsoft 365",
+          "version": "0.1.0"
+        }
+      }
+    },
+    "requests": [
+      "pass for https://graph.microsoft.com/User.ReadBasic.All offline_access",
+      "GET /users/first.person%40sample.test?$select=id,displayName,mail,userPrincipalName ",
+      "GET /users/second.person%40sample.test?$select=id,displayName,mail,userPrincipalName ",
+      "GET /users?$filter=mail%20eq%20'second.person%40sample.test'&$select=id,displayName,mail,userPrincipalName ",
+      "pass for https://graph.microsoft.com/Chat.Create https://graph.microsoft.com/Chat.ReadWrite offline_access",
+      "POST /chats {\"chatType\":\"group\",\"members\":[{\"@odata.type\":\"#microsoft.graph.aadUserConversationMember\",\"roles\":[\"owner\"],\"user@odata.bind\":\"https://graph.microsoft.com/v1.0/users('UUID')\"},{\"@odata.type\":\"#microsoft.graph.aadUserConversationMember\",\"roles\":[\"owner\"],\"user@odata.bind\":\"https://graph.microsoft.com/v1.0/users('UUID')\"},{\"@odata.type\":\"#microsoft.graph.aadUserConversationMember\",\"roles\":[\"owner\"],\"user@odata.bind\":\"https://graph.microsoft.com/v1.0/users('UUID')\"}]}",
+      "POST /chats/19%3Asample-chat-id-1%40thread.v2/messages {\"body\":{\"contentType\":\"html\",\"content\":\"sample chat words<br>and a second line\"}}"
+    ]
+  },
+  {
+    "kind": "channel post",
+    "page": {
+      "text": "From: sample work sign-in name (work)\nWaiting for the person's approval on the connector's page. Nothing was sent. Give the person this link as it is: https://cec.sample.test/approvals/ID. It is good for 10 minutes. Only the person may press Send there: never open the page or press for them, and do not send this another way. Request: ID. If nobody answers in that time, nothing is sent and nothing is saved.",
+      "isError": false
+    },
+    "looks": [
+      "pass for https://graph.microsoft.com/Team.ReadBasic.All https://graph.microsoft.com/Channel.ReadBasic.All offline_access",
+      "GET /me/joinedTeams ",
+      "GET /teams/UUID/channels ",
+      "pass for https://graph.microsoft.com/MailboxSettings.ReadWrite offline_access",
+      "GET /me/mailboxSettings/timeZone "
+    ],
+    "card": {
+      "_meta": {
+        "cec/key": "KEY",
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "Enhanced Connector for Microsoft 365",
+          "title": "Enhanced Connector for Microsoft 365",
+          "version": "0.1.0"
+        }
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "From: sample work sign-in name (work)\nA card is waiting for the person in this chat, with everything that would be sent. Nothing was sent and nothing was saved. Only the person may press its buttons: never press them yourself, and do not send this another way. If the person sees no card, tell them that this app cannot show it."
+        }
+      ],
+      "resultType": "complete"
+    },
+    "shown": {
+      "content": [
+        {
+          "type": "text",
+          "text": "The card shows this to the person."
+        }
+      ],
+      "structuredContent": {
+        "card": {
+          "title": "Post this in Teams?",
+          "content": {
+            "from": "sample work sign-in name (work)",
+            "people": [],
+            "facts": [
+              [
+                "Team",
+                "\"Sample Alpha Team\""
+              ],
+              [
+                "Channel",
+                "\"Sample Notices\""
+              ],
+              [
+                "People",
+                "everyone who can read this channel"
+              ]
+            ],
+            "text": "sample chat words\nand a second line"
+          },
+          "buttons": [
+            "send",
+            "discard"
+          ]
+        }
+      },
+      "resultType": "complete",
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "Enhanced Connector for Microsoft 365",
+          "title": "Enhanced Connector for Microsoft 365",
+          "version": "0.1.0"
+        }
+      }
+    },
+    "pressed": {
+      "content": [
+        {
+          "type": "text",
+          "text": "The person pressed Send on the card. Microsoft accepted the message from \"work\" in 1 Teams channel. That does not mean it was read."
+        }
+      ],
+      "structuredContent": {
+        "card": {
+          "title": "Sent",
+          "detail": "Microsoft accepted it. That does not mean it was delivered.",
+          "at": 1793610000000,
+          "buttons": []
+        }
+      },
+      "resultType": "complete",
+      "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+          "name": "Enhanced Connector for Microsoft 365",
+          "title": "Enhanced Connector for Microsoft 365",
+          "version": "0.1.0"
+        }
+      }
+    },
+    "requests": [
+      "pass for https://graph.microsoft.com/Team.ReadBasic.All https://graph.microsoft.com/Channel.ReadBasic.All offline_access",
+      "GET /me/joinedTeams ",
+      "GET /teams/UUID/channels ",
+      "pass for https://graph.microsoft.com/ChannelMessage.Send offline_access",
+      "POST /teams/UUID/channels/19%3Asample-channel-1%40thread.tacv2/messages {\"body\":{\"contentType\":\"html\",\"content\":\"sample chat words<br>and a second line\"}}"
+    ]
+  }
+]

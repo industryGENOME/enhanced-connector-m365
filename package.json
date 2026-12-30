@@ -1,0 +1,36 @@
+{
+  "name": "enhanced-connector-m365",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Enhanced Connector for Microsoft 365: MCP connector on Microsoft Graph. Code only, never data.",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "start": "node dist/main.js",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run tests/unit",
+    "test:contract": "vitest run tests/contract",
+    "build": "tsc -p tsconfig.build.json",
+    "infra:build": "for f in infra/*.bicep; do [ -e \"$f\" ] || { echo 'No Bicep templates yet: Phase D (task D1) creates them.'; break; }; bicep build \"$f\" --stdout > /dev/null || exit 1; done"
+  },
+  "dependencies": {
+    "@azure/identity": "4.14.1",
+    "@azure/keyvault-secrets": "4.12.0",
+    "@hono/node-server": "2.1.13",
+    "@modelcontextprotocol/server": "2.6.0",
+    "hono": "5.0.4",
+    "jose": "6.3.1",
+    "parse5": "8.1.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}

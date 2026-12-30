@@ -1,0 +1,50 @@
+{
+  "older": [
+    {
+      "name": "cec_list_accounts",
+      "title": "Accounts: list",
+      "description": "Lists the accounts linked to this connector.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt gives each by its alias, with the address it signs in with, its type and its read-only state, and says which is for OneDrive files only. Nothing else.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "card": [
+    {
+      "name": "cec_list_accounts",
+      "title": "Accounts: list",
+      "description": "Lists the accounts linked to this connector.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt gives each by its alias, with the address it signs in with, its type and its read-only state, and says which is for OneDrive files only. Nothing else.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "box": [
+    {
+      "name": "cec_list_accounts",
+      "title": "Accounts: list",
+      "description": "Lists the accounts linked to this connector.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt gives each by its alias, with the address it signs in with, its type and its read-only state, and says which is for OneDrive files only. Nothing else.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

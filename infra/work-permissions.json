@@ -1,0 +1,99 @@
+[
+  {
+    "resourceAppId": "00000003-0000-0000-c000-000000000000",
+    "resourceAccess": [
+      {
+        "id": "37f7f235-527c-4136-accd-4a02d197296e",
+        "type": "Scope"
+      },
+      {
+        "id": "14dad69e-099b-42c9-810b-d002981feec1",
+        "type": "Scope"
+      },
+      {
+        "id": "7427e0e9-2fba-42fe-b0c0-848c9e6a8182",
+        "type": "Scope"
+      },
+      {
+        "id": "64a6cdd6-aab1-4aaf-94b8-3cc8405e90d0",
+        "type": "Scope"
+      },
+      {
+        "id": "e1fe6dd8-ba31-4d61-89e7-88639da4683d",
+        "type": "Scope"
+      },
+      {
+        "id": "b340eb25-3456-403f-be2f-af7a0d370277",
+        "type": "Scope"
+      },
+      {
+        "id": "024d486e-b451-40bb-833d-3e66d98c5c73",
+        "type": "Scope"
+      },
+      {
+        "id": "e383f46e-2787-4529-855e-0e479a3ffac0",
+        "type": "Scope"
+      },
+      {
+        "id": "818c620a-27a9-40bd-a6a5-d96f7d610b4b",
+        "type": "Scope"
+      },
+      {
+        "id": "d56682ec-c09e-4743-aaf4-1a3aac4caa21",
+        "type": "Scope"
+      },
+      {
+        "id": "1ec239c2-d7c9-4623-a91a-a9775856bb36",
+        "type": "Scope"
+      },
+      {
+        "id": "2b9c4092-424d-4249-948d-b43879977640",
+        "type": "Scope"
+      },
+      {
+        "id": "863451e7-0667-486c-a5d6-d135439485f0",
+        "type": "Scope"
+      },
+      {
+        "id": "205e70e5-aba6-4c52-a976-6d2d46c48043",
+        "type": "Scope"
+      },
+      {
+        "id": "2219042f-cab5-40cc-b0d2-16b1540b4c5f",
+        "type": "Scope"
+      },
+      {
+        "id": "c5ddf11b-c114-4886-8558-8a4e557cd52b",
+        "type": "Scope"
+      },
+      {
+        "id": "bc024368-1153-4739-b217-4326f2e966d0",
+        "type": "Scope"
+      },
+      {
+        "id": "485be79e-c497-4b35-9400-0e3fa7f2a5d4",
+        "type": "Scope"
+      },
+      {
+        "id": "9d8982ae-4365-4f57-95e9-d6032a4c0b87",
+        "type": "Scope"
+      },
+      {
+        "id": "767156cb-16ae-4d10-8f8b-41b657c8c8c8",
+        "type": "Scope"
+      },
+      {
+        "id": "ebf0f66e-9fb1-49e4-a278-222f76911cf4",
+        "type": "Scope"
+      },
+      {
+        "id": "9ff7295e-131b-4d94-90e1-69fde507ac11",
+        "type": "Scope"
+      },
+      {
+        "id": "38826093-1258-4dea-98f0-00003be2b8d0",
+        "type": "Scope"
+      }
+    ]
+  }
+]

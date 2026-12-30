@@ -1,0 +1,131 @@
+{
+  "a meeting changed": [
+    "a pass",
+    "a pass",
+    "GET /me/mailboxSettings/timeZone ",
+    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
+    "PATCH /me/events/a {\"subject\":\"new subject\",\"attendees\":[{\"type\":\"required\",\"status\":{\"response\":\"accepted\",\"time\":\"2037-01-05T08:00:00Z\"},\"emailAddress\":{\"name\":\"Sample anna\",\"address\":\"anna@sample.test\"}},{\"type\":\"resource\",\"status\":{\"response\":\"accepted\",\"time\":\"2037-01-05T08:00:00Z\"},\"emailAddress\":{\"name\":\"Sample room\",\"address\":\"room@sample.test\"}},{\"emailAddress\":{\"address\":\"far@other.test\"},\"type\":\"required\"}]}"
+  ],
+  "a meeting cancelled": [
+    "a pass",
+    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
+    "a pass",
+    "GET /me/mailboxSettings/timeZone ",
+    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
+    "POST /me/events/a/cancel {\"Comment\":\"sorry <b>all</b>\"}"
+  ],
+  "a series cancelled": [
+    "a pass",
+    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
+    "a pass",
+    "GET /me/mailboxSettings/timeZone ",
+    "GET /me/events/a/instances?startDateTime=2037-02-08T19:00:00.000Z&endDateTime=2041-01-01T00:00:00.000Z&$select=id,start,end,isCancelled,attendees&$top=100 ",
+    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
+    "POST /me/events/a/cancel {}"
+  ],
+  "an invitation declined": [
+    "a pass",
+    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
+    "a pass",
+    "GET /me/mailboxSettings/timeZone ",
+    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
+    "POST /me/events/a/decline {\"comment\":\"cannot come\",\"sendResponse\":true}"
+  ],
+  "out-of-office turned on": [
+    "a pass",
+    "GET /me/mailboxSettings/automaticRepliesSetting ",
+    "PATCH /me/mailboxSettings {\"automaticRepliesSetting\":{\"status\":\"scheduled\",\"externalAudience\":\"all\",\"scheduledStartDateTime\":{\"dateTime\":\"2037-03-11T19:00:00\",\"timeZone\":\"UTC\"},\"scheduledEndDateTime\":{\"dateTime\":\"2037-03-13T19:00:00\",\"timeZone\":\"UTC\"},\"internalReplyMessage\":\"I am away.<br>Ask &lt;Anna&gt; &amp; Ben.\",\"externalReplyMessage\":\"Away until Friday.\"}}",
+    "GET /me/mailboxSettings/automaticRepliesSetting "
+  ],
+  "out-of-office turned off": [
+    "a pass",
+    "GET /me/mailboxSettings/automaticRepliesSetting ",
+    "PATCH /me/mailboxSettings {\"automaticRepliesSetting\":{\"status\":\"disabled\",\"internalReplyMessage\":\"\",\"externalReplyMessage\":\"\"}}",
+    "GET /me/mailboxSettings/automaticRepliesSetting "
+  ],
+  "many emails moved": [
+    "a pass",
+    "GET /me/mailFolders/deleteditems?$select=id,displayName,parentFolderId,isHidden ",
+    "GET /me/mailFolders/junkemail?$select=id,displayName,parentFolderId,isHidden ",
+    "GET /me/mailFolders/drafts?$select=id,displayName,parentFolderId,isHidden ",
+    "GET /me/mailFolders/sentitems?$select=id,displayName,parentFolderId,isHidden ",
+    "GET /me/mailFolders/outbox?$select=id,displayName,parentFolderId,isHidden ",
+    "GET /me/mailFolders/msgfolderroot?$select=id,displayName,parentFolderId,isHidden ",
+    "GET /me/mailFolders/f-customers?$select=id,displayName,parentFolderId,isHidden ",
+    "GET /me/mailFolders/f-inbox?$select=id,displayName,parentFolderId,isHidden ",
+    "GET /me/mailFolders/f-root?$select=id,displayName,parentFolderId,isHidden ",
+    "GET /me/messages/m-1?$select=id,subject,from,receivedDateTime,parentFolderId ",
+    "GET /me/messages/m-2?$select=id,subject,from,receivedDateTime,parentFolderId ",
+    "GET /me/messages/m-3?$select=id,subject,from,receivedDateTime,parentFolderId ",
+    "GET /me/messages/m-4?$select=id,subject,from,receivedDateTime,parentFolderId ",
+    "GET /me/messages/m-5?$select=id,subject,from,receivedDateTime,parentFolderId ",
+    "GET /me/messages/m-6?$select=id,subject,from,receivedDateTime,parentFolderId ",
+    "GET /me/messages/m-7?$select=id,subject,from,receivedDateTime,parentFolderId ",
+    "GET /me/messages/m-8?$select=id,subject,from,receivedDateTime,parentFolderId ",
+    "GET /me/messages/m-9?$select=id,subject,from,receivedDateTime,parentFolderId ",
+    "GET /me/messages/m-10?$select=id,subject,from,receivedDateTime,parentFolderId ",
+    "GET /me/messages/m-11?$select=id,subject,from,receivedDateTime,parentFolderId ",
+    "GET /me/messages/m-12?$select=id,subject,from,receivedDateTime,parentFolderId ",
+    "POST /me/messages/m-1/move {\"destinationId\":\"f-customers\"}",
+    "POST /me/messages/m-2/move {\"destinationId\":\"f-customers\"}",
+    "POST /me/messages/m-3/move {\"destinationId\":\"f-customers\"}",
+    "POST /me/messages/m-4/move {\"destinationId\":\"f-customers\"}",
+    "POST /me/messages/m-5/move {\"destinationId\":\"f-customers\"}",
+    "POST /me/messages/m-6/move {\"destinationId\":\"f-customers\"}",
+    "POST /me/messages/m-7/move {\"destinationId\":\"f-customers\"}",
+    "POST /me/messages/m-8/move {\"destinationId\":\"f-customers\"}",
+    "POST /me/messages/m-9/move {\"destinationId\":\"f-customers\"}",
+    "POST /me/messages/m-10/move {\"destinationId\":\"f-customers\"}",
+    "POST /me/messages/m-11/move {\"destinationId\":\"f-customers\"}",
+    "POST /me/messages/m-12/move {\"destinationId\":\"f-customers\"}"
+  ],
+  "a contact changed": [
+    "a pass",
+    "GET /me/contacts/anna?$select=id,displayName,givenName,middleName,surname,nickName,companyName,department,jobTitle,officeLocation,profession,manager,assistantName,spouseName,businessHomePage,mobilePhone,emailAddresses,businessPhones,homePhones,businessAddress,homeAddress,otherAddress,personalNotes ",
+    "PATCH /me/contacts/anna {\"displayName\":\"Sample anna\",\"companyName\":\"new company\",\"jobTitle\":null,\"personalNotes\":\"new note\\nsecond\"}"
+  ],
+  "tasks saved in To Do and Planner": [
+    "a pass",
+    "GET /me/todo/lists/team ",
+    "GET /me/todo/lists/team/tasks/t ",
+    "GET /planner/plans/plan ",
+    "GET /planner/tasks/a ",
+    "a pass",
+    "GET /users/ben%40sample.test?$select=id,displayName,mail,userPrincipalName ",
+    "GET /users/anna?$select=id,displayName,mail,userPrincipalName ",
+    "GET /planner/tasks/a/details ",
+    "PATCH /me/todo/lists/team/tasks/t {\"title\":\"new title\"}",
+    "PATCH /planner/tasks/a {\"assignments\":{\"ben\":{\"@odata.type\":\"#microsoft.graph.plannerAssignment\",\"orderHint\":\" !\"}}}",
+    "PATCH /planner/tasks/a/details {\"description\":\"new note\",\"checklist\":{\"UUID\":{\"@odata.type\":\"#microsoft.graph.plannerChecklistItem\",\"title\":\"more\",\"isChecked\":false,\"orderHint\":\"  !!\"},\"UUID\":{\"@odata.type\":\"#microsoft.graph.plannerChecklistItem\",\"title\":\"and more\",\"isChecked\":false,\"orderHint\":\"   !!!\"}}}"
+  ],
+  "files copied": [
+    "a pass",
+    "GET /me/drive?$select=id,owner ",
+    "GET /drives/b!sample-work-drive/items/shared?$select=id,name,size,file,folder,root,package,remoteItem,parentReference,webUrl,eTag,cTag ",
+    "GET /drives/b!sample-work-drive/items/a?$select=id,name,size,file,folder,root,package,remoteItem,parentReference,webUrl,eTag,cTag ",
+    "GET /drives/b!sample-work-drive/items/b?$select=id,name,size,file,folder,root,package,remoteItem,parentReference,webUrl,eTag,cTag ",
+    "GET /drives/b!sample-work-drive/items/shared:/a.pdf?$select=id,name,size,file ",
+    "GET /drives/b!sample-work-drive/items/shared:/b.pdf?$select=id,name,size,file ",
+    "GET /drives/b!sample-work-drive/items/shared/permissions ",
+    "POST /drives/b!sample-work-drive/items/a/copy?@microsoft.graph.conflictBehavior=fail {\"parentReference\":{\"driveId\":\"b!sample-work-drive\",\"id\":\"shared\"}}",
+    "POST /drives/b!sample-work-drive/items/b/copy?@microsoft.graph.conflictBehavior=fail {\"parentReference\":{\"driveId\":\"b!sample-work-drive\",\"id\":\"shared\"}}"
+  ],
+  "a file replaced": [
+    "a pass",
+    "GET /me/drive?$select=id,owner ",
+    "GET /drives/b!sample-work-drive/items/a?$select=id,name,size,file,folder,root,package,remoteItem,parentReference,webUrl,eTag,cTag ",
+    "GET /drives/b!sample-work-drive/items/s?$select=id,name,size,file,folder,root,package,remoteItem,parentReference,webUrl,eTag,cTag ",
+    "GET /drives/b!sample-work-drive/items/s/permissions ",
+    "GET /drives/b!sample-work-drive/items/a/content ",
+    "GET /drives/b!sample-work-drive/items/a?$select=id,name,size,file,folder,root,package,remoteItem,parentReference,webUrl,eTag,cTag ",
+    "GET /drives/b!sample-work-drive/items/s?$select=id,name,size,file,folder,root,package,remoteItem,parentReference,webUrl,eTag,cTag ",
+    "PUT /drives/b!sample-work-drive/items/s/content "
+  ],
+  "a sharing link ended": [
+    "a pass",
+    "GET /me/drive?$select=id,owner ",
+    "GET /drives/b!sample-work-drive/items/a?$select=id,name,size,file,folder,root,package,remoteItem,parentReference,webUrl,eTag,cTag ",
+    "GET /drives/b!sample-work-drive/items/a/permissions ",
+    "DELETE /drives/b!sample-work-drive/items/a/permissions/link-any "
+  ]
+}

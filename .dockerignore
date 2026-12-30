@@ -1,0 +1,10 @@
+# Everything stays out of the image build, .git, .claude and tests included, except what is
+# named below. The last matching line wins.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.build.json
+!src
+**/.env*
+**/node_modules

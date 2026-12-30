@@ -1,0 +1,1661 @@
+{
+  "older": [
+    {
+      "name": "cec_list_accounts",
+      "title": "Accounts: list",
+      "description": "Lists the accounts linked to this connector.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt gives each by its alias, with the address it signs in with, its type and its read-only state, and says which is for OneDrive files only. For each account that can send it also gives the address of its signature page. Give the person that address when they want to change a signature or open the settings. Nothing else.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cec_send_mail",
+      "title": "Email: send",
+      "description": "Sends one new email.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt goes from a linked account, with the account's signature if it has one. The first call only returns a preview and a confirm code; call again with the code to send. At most 50 people in all. Up to 10 files can go with it, 25 MB in all. No HTML or sending as someone else.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "The recipients: one plain email address per entry, with no display name."
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "People to copy in, as in \"to\"."
+          },
+          "bcc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "People to copy in without the others seeing it, as in \"to\"."
+          },
+          "subject": {
+            "type": "string",
+            "description": "One line of text."
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "Plain text, or simple markup with formatted true."
+          },
+          "formatted": {
+            "type": "boolean",
+            "description": "True to send the text with formatting: **bold**, *italics*, # to ### at the start of a line for headings, lines that begin with - or 1. for lists, [words](https://address) for a link, and tables with | between the cells and a line of --- below the first row. Leave it out for an email without formatting. HTML is never accepted: it goes out as the words it is."
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 10,
+            "description": "Files to go with the email, at most 10. Each entry names one file in one of these ways: {\"work_area\": the whole name of a file directly in the folder \"Claude Work Area\", as cec_list_work_area gives it}; {\"link\": a OneDrive or SharePoint link that this account can open already}; {\"message_id\", \"name\": a file of an email in the same mailbox, as cec_read_mail gives them}; {\"name\", \"text\": a new text file, its name ending in .txt, .md or .csv, at most 100,000 characters}.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "work_area": {
+                  "type": "string"
+                },
+                "link": {
+                  "type": "string"
+                },
+                "message_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "to",
+          "subject",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    },
+    {
+      "name": "cec_list_work_area",
+      "title": "Files: list the work area",
+      "description": "Lists the files in the work area.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nThat is the folder \"Claude Work Area\" at the top of the OneDrive of a linked account. It gives the name, size and date of each file directly in it. The tools that send email can attach a file from there by its name. Changes nothing and opens no file.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          }
+        },
+        "required": [
+          "alias"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "cec_create_event",
+      "title": "Calendar: create an event",
+      "description": "Creates one calendar event and invites people to it.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt is made in the calendar of a linked account. The first call only returns a preview and a confirm code; call again with the code to create it. Microsoft sends the invitations as soon as the event is saved. No repeating events, rooms, attachments, online meeting links or optional attendees.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "One line of text."
+          },
+          "start": {
+            "type": "string",
+            "description": "Local time as YYYY-MM-DDTHH:MM, with no offset. Not in the past."
+          },
+          "end": {
+            "type": "string",
+            "description": "Local time as YYYY-MM-DDTHH:MM, with no offset. After the start."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "IANA name of the time zone of both times, such as America/New_York. Ask the person if it is not clear."
+          },
+          "attendees": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "The people to invite: one plain email address per entry, with no display name."
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "Plain text."
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "subject",
+          "start",
+          "end",
+          "time_zone",
+          "attendees",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    },
+    {
+      "name": "cec_send_chat_message",
+      "title": "Teams: send a chat message",
+      "description": "Sends one Teams chat message.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt is plain text, from a linked work account to people in the same firm. One person means a one-to-one chat, more a new group chat. The first call only looks the people up and returns a preview and a confirm code; call again with the code to send. Not for personal accounts, guests or people outside the firm.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 9,
+            "description": "The other people: one plain email address per entry, with no display name. Leave the sender out."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "description": "Plain text."
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "to",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    },
+    {
+      "name": "cec_post_channel_message",
+      "title": "Teams: post in a channel",
+      "description": "Posts one message in a Teams channel.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt is plain text, from a linked work account that is in the team. The first call only looks the team and channel up and returns a preview and a confirm code; call again with the code to post. Not for personal accounts, archived teams or shared channels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "team": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The whole name or the ID of a team the account is in."
+          },
+          "channel": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The whole name or the ID of a channel in that team."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "description": "Plain text."
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "team",
+          "channel",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    },
+    {
+      "name": "cec_search_mail",
+      "title": "Email: search",
+      "description": "Searches the email of one linked account.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt lists what it finds, newest first: date, sender, subject, the first words, whether there are files, and the message ID for cec_read_mail. Without any search argument it lists the newest mail. Changes nothing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "words": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Words that must all be in the email. Search operators are taken as plain words."
+          },
+          "sender": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Name or address of the sender."
+          },
+          "received_after": {
+            "type": "string",
+            "description": "From this day or time on, such as 2026-12-31 or 2026-12-31T09:00:00+01:00. A day starts at midnight UTC."
+          },
+          "received_before": {
+            "type": "string",
+            "description": "Before this day or time, written in the same way. The day itself is left out."
+          },
+          "folder": {
+            "type": "string",
+            "enum": [
+              "inbox",
+              "sent",
+              "drafts",
+              "archive",
+              "junk",
+              "deleted"
+            ],
+            "description": "Leave it out for the whole mailbox."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "How many to list. 20 if not given."
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          }
+        },
+        "required": [
+          "alias"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "cec_read_mail",
+      "title": "Email: read",
+      "description": "Opens one email, or the whole conversation it is in.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt reads from a linked account and gives plain text: sender, recipients, date, subject, text, and the names and sizes of its files. A long text comes in parts. Changes nothing: an unread email stays unread. It opens no file and no link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "description": "The ID of the message, exactly as cec_search_mail gives it."
+          },
+          "conversation": {
+            "type": "boolean",
+            "description": "True for every message of the same conversation, at most 50, oldest first, each with only its own new text where Microsoft gives that."
+          },
+          "part": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Which part of a long text. The first if not given."
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          }
+        },
+        "required": [
+          "alias",
+          "message_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "cec_reply_mail",
+      "title": "Email: reply",
+      "description": "Replies to one email, to its sender or to all.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt goes from the linked account that has the email, with the earlier messages below. The first call only returns a preview and a confirm code; call again with the code to send. The account's signature is added if it has one. At most 50 people in all. Up to 10 files can go with it, 25 MB in all.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "description": "The ID of the message, exactly as cec_search_mail or cec_read_mail gives it."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "Plain text, or simple markup with formatted true, to go above the earlier message. Web addresses become links."
+          },
+          "formatted": {
+            "type": "boolean",
+            "description": "True to send the text with formatting: **bold**, *italics*, # to ### at the start of a line for headings, lines that begin with - or 1. for lists, [words](https://address) for a link, and tables with | between the cells and a line of --- below the first row. Leave it out for an email without formatting. HTML is never accepted: it goes out as the words it is."
+          },
+          "all": {
+            "type": "boolean",
+            "description": "True to reply to everyone the message went to, false to its sender alone."
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "More people to copy in: one plain email address per entry, with no display name."
+          },
+          "bcc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "People to copy in without the others seeing it: one plain email address per entry, with no display name."
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 10,
+            "description": "Files to go with the email, at most 10. Each entry names one file in one of these ways: {\"work_area\": the whole name of a file directly in the folder \"Claude Work Area\", as cec_list_work_area gives it}; {\"link\": a OneDrive or SharePoint link that this account can open already}; {\"message_id\", \"name\": a file of an email in the same mailbox, as cec_read_mail gives them}; {\"name\", \"text\": a new text file, its name ending in .txt, .md or .csv, at most 100,000 characters}.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "work_area": {
+                  "type": "string"
+                },
+                "link": {
+                  "type": "string"
+                },
+                "message_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "message_id",
+          "text",
+          "all"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    },
+    {
+      "name": "cec_forward_mail",
+      "title": "Email: forward",
+      "description": "Forwards one email to other people.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt goes from the linked account that has the email, with its files and the earlier messages. The first call only returns a preview and a confirm code; call again with the code to send. The account's signature is added if it has one. At most 50 people in all. Up to 10 files can go with it, 25 MB in all.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "description": "The ID of the message, exactly as cec_search_mail or cec_read_mail gives it."
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "The recipients: one plain email address per entry, with no display name.",
+            "minItems": 1
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "Plain text, or simple markup with formatted true, to go above the earlier message. Web addresses become links."
+          },
+          "formatted": {
+            "type": "boolean",
+            "description": "True to send the text with formatting: **bold**, *italics*, # to ### at the start of a line for headings, lines that begin with - or 1. for lists, [words](https://address) for a link, and tables with | between the cells and a line of --- below the first row. Leave it out for an email without formatting. HTML is never accepted: it goes out as the words it is."
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "People to copy in: one plain email address per entry, with no display name."
+          },
+          "bcc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "People to copy in without the others seeing it: one plain email address per entry, with no display name."
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 10,
+            "description": "Files to go with the email, at most 10. Each entry names one file in one of these ways: {\"work_area\": the whole name of a file directly in the folder \"Claude Work Area\", as cec_list_work_area gives it}; {\"link\": a OneDrive or SharePoint link that this account can open already}; {\"message_id\", \"name\": a file of an email in the same mailbox, as cec_read_mail gives them}; {\"name\", \"text\": a new text file, its name ending in .txt, .md or .csv, at most 100,000 characters}.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "work_area": {
+                  "type": "string"
+                },
+                "link": {
+                  "type": "string"
+                },
+                "message_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "message_id",
+          "to",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    }
+  ],
+  "card": [
+    {
+      "name": "cec_list_accounts",
+      "title": "Accounts: list",
+      "description": "Lists the accounts linked to this connector.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt gives each by its alias, with the address it signs in with, its type and its read-only state, and says which is for OneDrive files only. For each account that can send it also gives the address of its signature page. Give the person that address when they want to change a signature or open the settings. Nothing else.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cec_send_mail",
+      "title": "Email: send",
+      "description": "Sends one new email.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt goes from a linked account, with the account's signature if it has one. The first call only returns a preview and a confirm code; call again with the code to send. At most 50 people in all. Up to 10 files can go with it, 25 MB in all. No HTML or sending as someone else.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "The recipients: one plain email address per entry, with no display name."
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "People to copy in, as in \"to\"."
+          },
+          "bcc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "People to copy in without the others seeing it, as in \"to\"."
+          },
+          "subject": {
+            "type": "string",
+            "description": "One line of text."
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "Plain text, or simple markup with formatted true."
+          },
+          "formatted": {
+            "type": "boolean",
+            "description": "True to send the text with formatting: **bold**, *italics*, # to ### at the start of a line for headings, lines that begin with - or 1. for lists, [words](https://address) for a link, and tables with | between the cells and a line of --- below the first row. Leave it out for an email without formatting. HTML is never accepted: it goes out as the words it is."
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 10,
+            "description": "Files to go with the email, at most 10. Each entry names one file in one of these ways: {\"work_area\": the whole name of a file directly in the folder \"Claude Work Area\", as cec_list_work_area gives it}; {\"link\": a OneDrive or SharePoint link that this account can open already}; {\"message_id\", \"name\": a file of an email in the same mailbox, as cec_read_mail gives them}; {\"name\", \"text\": a new text file, its name ending in .txt, .md or .csv, at most 100,000 characters}.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "work_area": {
+                  "type": "string"
+                },
+                "link": {
+                  "type": "string"
+                },
+                "message_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "to",
+          "subject",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    },
+    {
+      "name": "cec_list_work_area",
+      "title": "Files: list the work area",
+      "description": "Lists the files in the work area.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nThat is the folder \"Claude Work Area\" at the top of the OneDrive of a linked account. It gives the name, size and date of each file directly in it. The tools that send email can attach a file from there by its name. Changes nothing and opens no file.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          }
+        },
+        "required": [
+          "alias"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "cec_create_event",
+      "title": "Calendar: create an event",
+      "description": "Creates one calendar event and invites people to it.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt is made in the calendar of a linked account. The first call only returns a preview and a confirm code; call again with the code to create it. Microsoft sends the invitations as soon as the event is saved. No repeating events, rooms, attachments, online meeting links or optional attendees.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "One line of text."
+          },
+          "start": {
+            "type": "string",
+            "description": "Local time as YYYY-MM-DDTHH:MM, with no offset. Not in the past."
+          },
+          "end": {
+            "type": "string",
+            "description": "Local time as YYYY-MM-DDTHH:MM, with no offset. After the start."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "IANA name of the time zone of both times, such as America/New_York. Ask the person if it is not clear."
+          },
+          "attendees": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "The people to invite: one plain email address per entry, with no display name."
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "Plain text."
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "subject",
+          "start",
+          "end",
+          "time_zone",
+          "attendees",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    },
+    {
+      "name": "cec_send_chat_message",
+      "title": "Teams: send a chat message",
+      "description": "Sends one Teams chat message.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt is plain text, from a linked work account to people in the same firm. One person means a one-to-one chat, more a new group chat. The first call only looks the people up and returns a preview and a confirm code; call again with the code to send. Not for personal accounts, guests or people outside the firm.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 9,
+            "description": "The other people: one plain email address per entry, with no display name. Leave the sender out."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "description": "Plain text."
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "to",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    },
+    {
+      "name": "cec_post_channel_message",
+      "title": "Teams: post in a channel",
+      "description": "Posts one message in a Teams channel.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt is plain text, from a linked work account that is in the team. The first call only looks the team and channel up and returns a preview and a confirm code; call again with the code to post. Not for personal accounts, archived teams or shared channels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "team": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The whole name or the ID of a team the account is in."
+          },
+          "channel": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The whole name or the ID of a channel in that team."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "description": "Plain text."
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "team",
+          "channel",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    },
+    {
+      "name": "cec_search_mail",
+      "title": "Email: search",
+      "description": "Searches the email of one linked account.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt lists what it finds, newest first: date, sender, subject, the first words, whether there are files, and the message ID for cec_read_mail. Without any search argument it lists the newest mail. Changes nothing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "words": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Words that must all be in the email. Search operators are taken as plain words."
+          },
+          "sender": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Name or address of the sender."
+          },
+          "received_after": {
+            "type": "string",
+            "description": "From this day or time on, such as 2026-12-31 or 2026-12-31T09:00:00+01:00. A day starts at midnight UTC."
+          },
+          "received_before": {
+            "type": "string",
+            "description": "Before this day or time, written in the same way. The day itself is left out."
+          },
+          "folder": {
+            "type": "string",
+            "enum": [
+              "inbox",
+              "sent",
+              "drafts",
+              "archive",
+              "junk",
+              "deleted"
+            ],
+            "description": "Leave it out for the whole mailbox."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "How many to list. 20 if not given."
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          }
+        },
+        "required": [
+          "alias"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "cec_read_mail",
+      "title": "Email: read",
+      "description": "Opens one email, or the whole conversation it is in.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt reads from a linked account and gives plain text: sender, recipients, date, subject, text, and the names and sizes of its files. A long text comes in parts. Changes nothing: an unread email stays unread. It opens no file and no link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "description": "The ID of the message, exactly as cec_search_mail gives it."
+          },
+          "conversation": {
+            "type": "boolean",
+            "description": "True for every message of the same conversation, at most 50, oldest first, each with only its own new text where Microsoft gives that."
+          },
+          "part": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Which part of a long text. The first if not given."
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          }
+        },
+        "required": [
+          "alias",
+          "message_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "cec_reply_mail",
+      "title": "Email: reply",
+      "description": "Replies to one email, to its sender or to all.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt goes from the linked account that has the email, with the earlier messages below. The first call only returns a preview and a confirm code; call again with the code to send. The account's signature is added if it has one. At most 50 people in all. Up to 10 files can go with it, 25 MB in all.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "description": "The ID of the message, exactly as cec_search_mail or cec_read_mail gives it."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "Plain text, or simple markup with formatted true, to go above the earlier message. Web addresses become links."
+          },
+          "formatted": {
+            "type": "boolean",
+            "description": "True to send the text with formatting: **bold**, *italics*, # to ### at the start of a line for headings, lines that begin with - or 1. for lists, [words](https://address) for a link, and tables with | between the cells and a line of --- below the first row. Leave it out for an email without formatting. HTML is never accepted: it goes out as the words it is."
+          },
+          "all": {
+            "type": "boolean",
+            "description": "True to reply to everyone the message went to, false to its sender alone."
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "More people to copy in: one plain email address per entry, with no display name."
+          },
+          "bcc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "People to copy in without the others seeing it: one plain email address per entry, with no display name."
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 10,
+            "description": "Files to go with the email, at most 10. Each entry names one file in one of these ways: {\"work_area\": the whole name of a file directly in the folder \"Claude Work Area\", as cec_list_work_area gives it}; {\"link\": a OneDrive or SharePoint link that this account can open already}; {\"message_id\", \"name\": a file of an email in the same mailbox, as cec_read_mail gives them}; {\"name\", \"text\": a new text file, its name ending in .txt, .md or .csv, at most 100,000 characters}.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "work_area": {
+                  "type": "string"
+                },
+                "link": {
+                  "type": "string"
+                },
+                "message_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "message_id",
+          "text",
+          "all"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    },
+    {
+      "name": "cec_forward_mail",
+      "title": "Email: forward",
+      "description": "Forwards one email to other people.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt goes from the linked account that has the email, with its files and the earlier messages. The first call only returns a preview and a confirm code; call again with the code to send. The account's signature is added if it has one. At most 50 people in all. Up to 10 files can go with it, 25 MB in all.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "description": "The ID of the message, exactly as cec_search_mail or cec_read_mail gives it."
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "The recipients: one plain email address per entry, with no display name.",
+            "minItems": 1
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "Plain text, or simple markup with formatted true, to go above the earlier message. Web addresses become links."
+          },
+          "formatted": {
+            "type": "boolean",
+            "description": "True to send the text with formatting: **bold**, *italics*, # to ### at the start of a line for headings, lines that begin with - or 1. for lists, [words](https://address) for a link, and tables with | between the cells and a line of --- below the first row. Leave it out for an email without formatting. HTML is never accepted: it goes out as the words it is."
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "People to copy in: one plain email address per entry, with no display name."
+          },
+          "bcc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "People to copy in without the others seeing it: one plain email address per entry, with no display name."
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 10,
+            "description": "Files to go with the email, at most 10. Each entry names one file in one of these ways: {\"work_area\": the whole name of a file directly in the folder \"Claude Work Area\", as cec_list_work_area gives it}; {\"link\": a OneDrive or SharePoint link that this account can open already}; {\"message_id\", \"name\": a file of an email in the same mailbox, as cec_read_mail gives them}; {\"name\", \"text\": a new text file, its name ending in .txt, .md or .csv, at most 100,000 characters}.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "work_area": {
+                  "type": "string"
+                },
+                "link": {
+                  "type": "string"
+                },
+                "message_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "message_id",
+          "to",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    }
+  ],
+  "box": [
+    {
+      "name": "cec_list_accounts",
+      "title": "Accounts: list",
+      "description": "Lists the accounts linked to this connector.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt gives each by its alias, with the address it signs in with, its type and its read-only state, and says which is for OneDrive files only. For each account that can send it also gives the address of its signature page. Give the person that address when they want to change a signature or open the settings. Nothing else.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cec_send_mail",
+      "title": "Email: send",
+      "description": "Sends one new email.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt goes from a linked account, with the account's signature if it has one. The first call only returns a preview and a confirm code; call again with the code to send. At most 50 people in all. Up to 10 files can go with it, 25 MB in all. No HTML or sending as someone else.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "The recipients: one plain email address per entry, with no display name."
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "People to copy in, as in \"to\"."
+          },
+          "bcc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "People to copy in without the others seeing it, as in \"to\"."
+          },
+          "subject": {
+            "type": "string",
+            "description": "One line of text."
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "Plain text, or simple markup with formatted true."
+          },
+          "formatted": {
+            "type": "boolean",
+            "description": "True to send the text with formatting: **bold**, *italics*, # to ### at the start of a line for headings, lines that begin with - or 1. for lists, [words](https://address) for a link, and tables with | between the cells and a line of --- below the first row. Leave it out for an email without formatting. HTML is never accepted: it goes out as the words it is."
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 10,
+            "description": "Files to go with the email, at most 10. Each entry names one file in one of these ways: {\"work_area\": the whole name of a file directly in the folder \"Claude Work Area\", as cec_list_work_area gives it}; {\"link\": a OneDrive or SharePoint link that this account can open already}; {\"message_id\", \"name\": a file of an email in the same mailbox, as cec_read_mail gives them}; {\"name\", \"text\": a new text file, its name ending in .txt, .md or .csv, at most 100,000 characters}.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "work_area": {
+                  "type": "string"
+                },
+                "link": {
+                  "type": "string"
+                },
+                "message_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "to",
+          "subject",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    },
+    {
+      "name": "cec_list_work_area",
+      "title": "Files: list the work area",
+      "description": "Lists the files in the work area.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nThat is the folder \"Claude Work Area\" at the top of the OneDrive of a linked account. It gives the name, size and date of each file directly in it. The tools that send email can attach a file from there by its name. Changes nothing and opens no file.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          }
+        },
+        "required": [
+          "alias"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "cec_create_event",
+      "title": "Calendar: create an event",
+      "description": "Creates one calendar event and invites people to it.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt is made in the calendar of a linked account. The first call only returns a preview and a confirm code; call again with the code to create it. Microsoft sends the invitations as soon as the event is saved. No repeating events, rooms, attachments, online meeting links or optional attendees.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "One line of text."
+          },
+          "start": {
+            "type": "string",
+            "description": "Local time as YYYY-MM-DDTHH:MM, with no offset. Not in the past."
+          },
+          "end": {
+            "type": "string",
+            "description": "Local time as YYYY-MM-DDTHH:MM, with no offset. After the start."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "IANA name of the time zone of both times, such as America/New_York. Ask the person if it is not clear."
+          },
+          "attendees": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "The people to invite: one plain email address per entry, with no display name."
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "Plain text."
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "subject",
+          "start",
+          "end",
+          "time_zone",
+          "attendees",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    },
+    {
+      "name": "cec_send_chat_message",
+      "title": "Teams: send a chat message",
+      "description": "Sends one Teams chat message.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt is plain text, from a linked work account to people in the same firm. One person means a one-to-one chat, more a new group chat. The first call only looks the people up and returns a preview and a confirm code; call again with the code to send. Not for personal accounts, guests or people outside the firm.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 9,
+            "description": "The other people: one plain email address per entry, with no display name. Leave the sender out."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "description": "Plain text."
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "to",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    },
+    {
+      "name": "cec_post_channel_message",
+      "title": "Teams: post in a channel",
+      "description": "Posts one message in a Teams channel.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt is plain text, from a linked work account that is in the team. The first call only looks the team and channel up and returns a preview and a confirm code; call again with the code to post. Not for personal accounts, archived teams or shared channels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "team": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The whole name or the ID of a team the account is in."
+          },
+          "channel": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The whole name or the ID of a channel in that team."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "description": "Plain text."
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "team",
+          "channel",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    },
+    {
+      "name": "cec_search_mail",
+      "title": "Email: search",
+      "description": "Searches the email of one linked account.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt lists what it finds, newest first: date, sender, subject, the first words, whether there are files, and the message ID for cec_read_mail. Without any search argument it lists the newest mail. Changes nothing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "words": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Words that must all be in the email. Search operators are taken as plain words."
+          },
+          "sender": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Name or address of the sender."
+          },
+          "received_after": {
+            "type": "string",
+            "description": "From this day or time on, such as 2026-12-31 or 2026-12-31T09:00:00+01:00. A day starts at midnight UTC."
+          },
+          "received_before": {
+            "type": "string",
+            "description": "Before this day or time, written in the same way. The day itself is left out."
+          },
+          "folder": {
+            "type": "string",
+            "enum": [
+              "inbox",
+              "sent",
+              "drafts",
+              "archive",
+              "junk",
+              "deleted"
+            ],
+            "description": "Leave it out for the whole mailbox."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "How many to list. 20 if not given."
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          }
+        },
+        "required": [
+          "alias"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "cec_read_mail",
+      "title": "Email: read",
+      "description": "Opens one email, or the whole conversation it is in.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt reads from a linked account and gives plain text: sender, recipients, date, subject, text, and the names and sizes of its files. A long text comes in parts. Changes nothing: an unread email stays unread. It opens no file and no link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "description": "The ID of the message, exactly as cec_search_mail gives it."
+          },
+          "conversation": {
+            "type": "boolean",
+            "description": "True for every message of the same conversation, at most 50, oldest first, each with only its own new text where Microsoft gives that."
+          },
+          "part": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Which part of a long text. The first if not given."
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          }
+        },
+        "required": [
+          "alias",
+          "message_id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "cec_reply_mail",
+      "title": "Email: reply",
+      "description": "Replies to one email, to its sender or to all.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt goes from the linked account that has the email, with the earlier messages below. The first call only returns a preview and a confirm code; call again with the code to send. The account's signature is added if it has one. At most 50 people in all. Up to 10 files can go with it, 25 MB in all.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "description": "The ID of the message, exactly as cec_search_mail or cec_read_mail gives it."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "Plain text, or simple markup with formatted true, to go above the earlier message. Web addresses become links."
+          },
+          "formatted": {
+            "type": "boolean",
+            "description": "True to send the text with formatting: **bold**, *italics*, # to ### at the start of a line for headings, lines that begin with - or 1. for lists, [words](https://address) for a link, and tables with | between the cells and a line of --- below the first row. Leave it out for an email without formatting. HTML is never accepted: it goes out as the words it is."
+          },
+          "all": {
+            "type": "boolean",
+            "description": "True to reply to everyone the message went to, false to its sender alone."
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "More people to copy in: one plain email address per entry, with no display name."
+          },
+          "bcc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "People to copy in without the others seeing it: one plain email address per entry, with no display name."
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 10,
+            "description": "Files to go with the email, at most 10. Each entry names one file in one of these ways: {\"work_area\": the whole name of a file directly in the folder \"Claude Work Area\", as cec_list_work_area gives it}; {\"link\": a OneDrive or SharePoint link that this account can open already}; {\"message_id\", \"name\": a file of an email in the same mailbox, as cec_read_mail gives them}; {\"name\", \"text\": a new text file, its name ending in .txt, .md or .csv, at most 100,000 characters}.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "work_area": {
+                  "type": "string"
+                },
+                "link": {
+                  "type": "string"
+                },
+                "message_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "message_id",
+          "text",
+          "all"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    },
+    {
+      "name": "cec_forward_mail",
+      "title": "Email: forward",
+      "description": "Forwards one email to other people.\nThis connector serves only the Microsoft accounts linked to it as \"regulated\", and no other account.\nIt goes from the linked account that has the email, with its files and the earlier messages. The first call only returns a preview and a confirm code; call again with the code to send. The account's signature is added if it has one. At most 50 people in all. Up to 10 files can go with it, 25 MB in all.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "description": "The ID of the message, exactly as cec_search_mail or cec_read_mail gives it."
+          },
+          "to": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "The recipients: one plain email address per entry, with no display name.",
+            "minItems": 1
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "Plain text, or simple markup with formatted true, to go above the earlier message. Web addresses become links."
+          },
+          "formatted": {
+            "type": "boolean",
+            "description": "True to send the text with formatting: **bold**, *italics*, # to ### at the start of a line for headings, lines that begin with - or 1. for lists, [words](https://address) for a link, and tables with | between the cells and a line of --- below the first row. Leave it out for an email without formatting. HTML is never accepted: it goes out as the words it is."
+          },
+          "cc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "People to copy in: one plain email address per entry, with no display name."
+          },
+          "bcc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "description": "People to copy in without the others seeing it: one plain email address per entry, with no display name."
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 10,
+            "description": "Files to go with the email, at most 10. Each entry names one file in one of these ways: {\"work_area\": the whole name of a file directly in the folder \"Claude Work Area\", as cec_list_work_area gives it}; {\"link\": a OneDrive or SharePoint link that this account can open already}; {\"message_id\", \"name\": a file of an email in the same mailbox, as cec_read_mail gives them}; {\"name\", \"text\": a new text file, its name ending in .txt, .md or .csv, at most 100,000 characters}.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "work_area": {
+                  "type": "string"
+                },
+                "link": {
+                  "type": "string"
+                },
+                "message_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "alias": {
+            "type": "string",
+            "description": "The linked account to use, as named by cec_list_accounts. There is no default."
+          },
+          "confirm_code": {
+            "type": "string",
+            "description": "The confirm code from the preview of this same action. Leave it out to get the preview."
+          }
+        },
+        "required": [
+          "alias",
+          "message_id",
+          "to",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "a new email": {
+    "card": "82b3874fdfa9a19f",
+    "page": "ae33a69fa7968607",
+    "pressed": "660053bd3f634d10",
+    "requests": "0efd37c11132f0d3",
+    "box": "00537c605790a570",
+    "fullPage": "7e8b1ead4b73d07a",
+    "preview": "cee4603094707246",
+    "byCode": "0efd37c11132f0d3"
+  },
+  "a new email, signed": {
+    "card": "19ae068f1ae43113",
+    "page": "4cbc077159e1cbad",
+    "pressed": "660053bd3f634d10",
+    "requests": "d97347e61d3a3fc2",
+    "box": "ae812bb3f79f35a7",
+    "fullPage": "c2ca78edbe80033b",
+    "preview": "ad072befd500bc6a",
+    "byCode": "d97347e61d3a3fc2"
+  },
+  "a reply": {
+    "card": "4bc7b864c9703fa3",
+    "page": "eb28f2616a6cdfb4",
+    "pressed": "007668d221c10797",
+    "requests": "40539f18dd31c9ef",
+    "box": "dee5c8a7199fba28",
+    "fullPage": "52ddfc9b10607748",
+    "preview": "f4048ee2ca091777",
+    "byCode": "40539f18dd31c9ef"
+  },
+  "a reply, signed": {
+    "card": "d3d16c3d2ca1d024",
+    "page": "4a4d9ea91ec8b0c2",
+    "pressed": "007668d221c10797",
+    "requests": "40539f18dd31c9ef",
+    "box": "643c996d5358cc4e",
+    "fullPage": "9bb799d44c932a39",
+    "preview": "678172d0dea554ea",
+    "byCode": "1e52c850518304b8"
+  },
+  "a reply to all": {
+    "card": "94264041019d7872",
+    "page": "57bb1c55970a6fcd",
+    "pressed": "77f457b676d3f316",
+    "requests": "8d37672560bb48c6",
+    "box": "b48448be9561ecfc",
+    "fullPage": "613c19c68052706e",
+    "preview": "76280b6e6714b7d5",
+    "byCode": "8d37672560bb48c6"
+  },
+  "a reply to all, signed": {
+    "card": "dce40ae43b9cd885",
+    "page": "3388a2a97c74523c",
+    "pressed": "77f457b676d3f316",
+    "requests": "8d37672560bb48c6",
+    "box": "f2a622f11ede8b83",
+    "fullPage": "36bb7f421f620df7",
+    "preview": "dd06a4a131ac0f17",
+    "byCode": "6c4bde810bf99a9d"
+  },
+  "a forward": {
+    "card": "760214747a531600",
+    "page": "c332f86674551e39",
+    "pressed": "007668d221c10797",
+    "requests": "c590cee26ee33c94",
+    "box": "b2a3dc61dc0757ad",
+    "fullPage": "0a45c9cdd28babff",
+    "preview": "8bab924396cb8ac4",
+    "byCode": "c590cee26ee33c94"
+  },
+  "a forward, signed": {
+    "card": "c16d08d5a7dbddd1",
+    "page": "5a2e54b78d815ca6",
+    "pressed": "007668d221c10797",
+    "requests": "c590cee26ee33c94",
+    "box": "cf961c359ea6f024",
+    "fullPage": "55d69cc3bd04b024",
+    "preview": "86837c0a53fa2336",
+    "byCode": "3a13c8fe7da602df"
+  },
+  "a draft of a new email": {
+    "answer": "a3f4bf3581be13d7",
+    "requests": "c1704792eefe10c0"
+  },
+  "a draft of a new email, signed": {
+    "answer": "9582f639e9af9129",
+    "requests": "7232638af1e2dab9"
+  },
+  "a draft of a reply": {
+    "answer": "47b6c93a4b1d61c3",
+    "requests": "36bb80dc43cf8e47"
+  },
+  "a draft of a reply, signed": {
+    "answer": "47b6c93a4b1d61c3",
+    "requests": "36bb80dc43cf8e47"
+  },
+  "a draft of a reply to all": {
+    "answer": "26ab0a9927a892fd",
+    "requests": "1dfc2a6ca6ded14b"
+  },
+  "a draft of a reply to all, signed": {
+    "answer": "26ab0a9927a892fd",
+    "requests": "1dfc2a6ca6ded14b"
+  },
+  "a draft of a forward": {
+    "answer": "393f287e83095384",
+    "requests": "03643a2400e85878"
+  },
+  "a draft of a forward, signed": {
+    "answer": "393f287e83095384",
+    "requests": "03643a2400e85878"
+  }
+}
