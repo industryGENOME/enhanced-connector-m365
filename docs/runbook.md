@@ -389,7 +389,6 @@ A card that you open again later shows what became of it and when, such as "Sent
 **"This card is an earlier version".** Claude's app can keep the page of the card and draw it again after an update of the connector. An earlier version may not show everything, so nobody can approve on it: the card ends, nothing is sent, saved or changed, and it has no button.
 
 - Ask Claude to do it again. You then get a link to the approval page. For 60 minutes everything of yours that needs a yes goes there, or until your app has the current card. Nobody else is affected.
-- An invite with a Teams link, repeats, optional people or rooms cannot be made on the page. Close and open Claude's app, start a new conversation and ask again there.
 - In the app's log, each time a waiting card is drawn there is one line: `Approval card drawn: current version`, or `Approval card refused: earlier version`, which a press on an earlier card gives too. In the audit log the refusal is a row of `cec_card_show` or `cec_card_press` with `refused-code`.
 
 **What each line on the card means.** People, subject, files and buttons are always there in full. Only the texts can be folded.
@@ -494,7 +493,7 @@ While `approvalCardAssumed` is on, no app gets the page, the main chat of a proj
 
 ### The approval page
 
-Where Claude cannot show the card, its answer has a link to a page of the connector. Open it in your browser. It shows everything the card or the box would, and an email as it will look. For a change, such as to a meeting, a contact, a task or a file, it has the title of the card and the words of its two buttons. There is no switch of its own: it comes with the approval card.
+Where Claude cannot show the card, its answer has a link to a page of the connector. Open it in your browser. It shows everything the card or the box would, and an email as it will look. An invite can have on it all that it can have on the card: a Teams link, repeats, optional people, rooms and the private mark. For a change, such as to a meeting, a contact, a task or a file, it has the title of the card and the words of its two buttons. There is no switch of its own: it comes with the approval card.
 
 If you are not signed in to the connector in that browser, the page offers it. After the sign-in you come back to the same approval by yourself, or see what became of it if it has ended. Signing in approves nothing.
 

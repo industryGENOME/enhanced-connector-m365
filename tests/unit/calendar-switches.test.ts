@@ -86,15 +86,17 @@ test('T-M1: with the three switches off no new tool is listed or can be called, 
   const added = [...NEW_TOOLS, ...MAILBOX_TOOLS, ...ON_CARD, ...MAILBOX_ON_CARD];
   const [old = [], card = []] = await lists(off);
   for (const tools of [old, card]) expect(namesOf(tools).filter((name) => added.includes(name))).toEqual([]);
-  expect(old).toEqual(on[0]?.filter(({ name }) => !added.includes(name)));
   expect(namesOf(on[0])).toEqual(expect.arrayContaining([...NEW_TOOLS, ...MAILBOX_TOOLS]));
   expect(namesOf(on[1])).toEqual(expect.arrayContaining(added));
-  // An invite takes more with the calendar on, by the card alone. With it off, it is what it was.
+  // An invite takes more with the calendar on, by the card and by the page. With it off, it is what it was.
   const others = (tools: readonly { name: string }[] = []) => tools.filter(({ name }) => !added.includes(name) && name !== 'cec_create_event');
+  expect(others(old)).toEqual(others(on[0]));
   expect(others(card)).toEqual(others(on[1]));
   const inviteOf = (tools: readonly { name: string }[]) => tools.find(({ name }) => name === 'cec_create_event') as unknown as { inputSchema: object };
   expect(inviteOf(card).inputSchema).toEqual(inviteOf(old).inputSchema);
-  expect(inviteOf(card)).toMatchObject({ description: expect.stringMatching(/No repeating events, rooms, attachments, online meeting links or optional attendees\.$/) });
+  for (const tools of [old, card]) {
+    expect(inviteOf(tools)).toMatchObject({ description: expect.stringMatching(/No repeating events, rooms, attachments, online meeting links or optional attendees\.$/) });
+  }
   for (const name of added) {
     const answer = await mcp(off.h, 'tools/call', { name, arguments: { alias: 'work' } }, off.token);
     expect(await answer.json(), name).toMatchObject({ error: { message: expect.stringContaining('Unknown tool') } });

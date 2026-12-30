@@ -168,6 +168,8 @@ export interface WriteTool extends ToolBase {
   look?(args: Args): ReadTool['read'] | undefined;
   /** Arguments that only such a client is told of. */
   inputOnCard?: Record<string, object>;
+  /** Arguments that are told of besides where the approval page asks, which must then show them. */
+  inputOnPage?: Record<string, object>;
   /**
    * Works the change out for this person, reading from Microsoft if it must. Only `run` may change anything. `usesCard`
    * says that the person approves on the card, where a file of an email can go in more ways.
@@ -372,7 +374,11 @@ const isCardOnly = (tool: AccountTool) => tool.kind === 'write' && tool.isCardOn
 
 /** A tool as an app without the card is told of it, on a copy where that app gets the approval page. */
 function toldOnPage(tool: AccountTool, same: Tool): Tool {
-  if (tool.kind === 'write' && tool.onPage !== undefined) return { ...same, description: tool.onPage };
+  if (tool.kind === 'write' && tool.onPage !== undefined) {
+    // Where there is a page there is no code.
+    const { inputSchema } = listed({ ...tool, input: { ...tool.input, ...tool.inputOnPage } }, false);
+    return { ...same, description: tool.onPage, inputSchema };
+  }
   if (!isCardOnly(tool)) return { ...same, description: namesThePage(tool.description) };
   const input = Object.entries(tool.input).map(([name, field]) => [name, 'description' in field ? { ...field, description: onThePage(String(field.description)) } : field]);
   return {
@@ -638,7 +644,7 @@ export class ToolRunner {
   }
 
   /** Works the action of a request out again and does it, only if it is exactly what the page showed. */
-  async #carryOut({ personId, tool, action, args, change }: PageRequest) {
+  async #carryOut({ personId, tool, action, args, change, kind }: PageRequest) {
     // As a type of its own, because it is set inside the work below.
     let end = 'stopped' as CardEnd;
     let check: string | undefined;
@@ -646,8 +652,8 @@ export class ToolRunner {
       try {
         const done = await this.#run(personId, tool, args, entry, SHOWS_NOTHING, { isYes: true, action, from: 'page' });
         if (entry.hasBegun) end = 'sent';
-        // The card says it too. The page of an email or an invite never did.
-        if (change && entry.check !== undefined) check = visible(entry.check);
+        // The card says it too. The page of an email never did.
+        if ((change || kind === 'invite') && entry.check !== undefined) check = visible(entry.check);
         return done;
       } catch (error) {
         end = endAfter(error, entry);

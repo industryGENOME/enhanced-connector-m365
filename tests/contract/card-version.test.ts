@@ -17,7 +17,6 @@ import {
   releasedCard,
   TITLE,
   TOLD_FIRST,
-  WITH_TEAMS,
 } from '../sample-earlier.js';
 import { signaturesOf } from '../sample-formatted.js';
 import { quiet } from '../sample-hostile.js';
@@ -198,18 +197,13 @@ test('T-V2: the value of another person, one that is none and a card that has en
 
 test.each(KINDS.filter(({ what }) => what !== DRAFT_ONLY))(
   'T-V3: $what: after an earlier card the same call gives the page, which can send once, and the card cannot',
-  async ({ what, ready }) => {
+  async ({ ready }) => {
     const made = await ready();
     const { h, token, browser, prepare } = made;
     const prepared = await prepare();
     await draw(releasedCard('0bdfe3a'), made, prepared);
     const asked = await prepare();
     expect(isCard(asked)).toBe(false);
-    if (what === WITH_TEAMS) {
-      // As for an app without the card..
-      expect([asked.isError, changesIn(h)]).toEqual([true, []]);
-      return;
-    }
     expect(textOf(asked)).toContain(`\n${TOLD_FIRST}`);
     // The same call again is the same page.
     const again = await prepare();

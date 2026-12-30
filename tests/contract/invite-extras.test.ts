@@ -3,6 +3,8 @@ import { callCard, keyOf, textOf } from '../sample-card.js';
 import { connectedCalendar, EVENT } from '../sample-event.js';
 import { BODY, SUBJECT, TO } from '../sample-mail.js';
 import { connectedOwn } from '../sample-own.js';
+import { pathIn, wordsOf } from '../sample-page.js';
+import { toolsFor } from '../sample-regulated.js';
 import { callTool } from '../sample-tools.js';
 
 beforeEach(() => {
@@ -155,18 +157,14 @@ test('T-M9: a repeating invite without an end or over a year is refused, as is a
   expect(h.calls).toEqual([]);
 });
 
-test('T-M9: where the card cannot be shown, and with the calendar off, none of this can be asked for', async () => {
-  const { h, token, changes } = await connectedOwn();
+test('T-M9: with the calendar off none of this can be asked for', async () => {
   const off = await connectedCalendar({ approvalBoxEnabled: true, approvalCardEnabled: true });
   for (const extra of [{ teams_link: true }, { optional: ['x@sample.test'] }, { rooms: ['x@sample.test'] }, { repeats: { every: 'week', times: 2 } }, { private: true }]) {
-    const { text, isError } = await callTool(h, token, 'cec_create_event', { ...EVENT, ...TIME, ...extra });
-    expect(isError).toBe(true);
-    expect(text).toMatch(/approval card.*Nothing was done\.$/);
     expect(textOf(await callCard(off.h, off.token, 'cec_create_event', { ...EVENT, ...TIME, ...extra }))).toBe(
       'This tool takes alias, subject, start, end, time_zone, attendees and body only. It has no repeating events, rooms, attachments, online meeting links or optional attendees. Nothing was done.',
     );
   }
-  expect([...changes(), ...off.graphCalls()]).toEqual([]);
+  expect(off.graphCalls()).toEqual([]);
 });
 
 // How a new Teams link looks in Microsoft's answer is not proven (SRC-60), so both ways are told.
@@ -196,4 +194,88 @@ test('T-V1: an invite marked as private says so on its card and is sent with the
   }
   const { invite } = await connectedOwn();
   expect(textOf(await invite({ ...TIME, private: 'zz' }))).toBe('"private" must be true or false. Nothing was done.');
+});
+
+/** An app that cannot show the card, as in a project of Claude's, and the person's browser. */
+async function onPage(made: object) {
+  const own = await connectedOwn([], making(made));
+  const { h, token, browser } = own;
+  const ask = (args: object) => callTool(h, token, 'cec_create_event', { ...EVENT, ...TIME, ...args });
+  const open = async (path: string) => wordsOf(await (await browser.get(path)).text());
+  const press = async (path: string, answer: string) => wordsOf(await (await browser.post(path, { answer })).text());
+  return { ...own, ask, open, press };
+}
+
+test('T-W1: an app without the card gets a page that names all of it, and what is sent is the same as by the card', async () => {
+  const wanted = { ...EXTRAS, private: true };
+  const { ask, open: look, press, changes } = await onPage({ ...ONLINE, sensitivity: 'private' });
+  const asked = await ask(wanted);
+  expect(asked.isError).toBeFalsy();
+  const page = await look(pathIn(asked));
+  for (const line of [
+    /Send this invite\?/,
+    /Attendees \(2\):\s*first\.person@sample\.test/,
+    /Optional \(1\):\s*third\.person@sample\.test/,
+    /Room \(1\):\s*room\.one@sample\.test/,
+    /Teams link:\s*yes/,
+    /Repeats:\s*every week on Wednesday, Friday, from 2026-03-11 until 2026-04-10: 10 dates, the last on Fri 2026-04-10/,
+    /Private:\s*yes/,
+  ]) {
+    expect(page).toMatch(line);
+  }
+  expect(page).not.toMatch(/Online meeting:\s*none/);
+  expect(changes()).toEqual([]);
+  expect(await press(pathIn(asked), 'send')).toMatch(/Sent/);
+
+  const card = await connectedOwn([], making({ ...ONLINE, sensitivity: 'private' }));
+  await (await card.open(await card.invite({ ...TIME, ...wanted }))).press('Send');
+  const withoutId = (all: ReturnType<typeof changes>) => all.map(({ what, body }) => ({ what, body: { ...body, transactionId: 'x' } }));
+  expect(changes()).toHaveLength(1);
+  expect(withoutId(changes())).toEqual(withoutId(card.changes()));
+});
+
+test("T-W1: each of them alone is on the page, none of them is there when it is not asked for, and Don't send makes nothing", async () => {
+  const words = { teams_link: /Teams link:/, optional: /Optional \(/, rooms: /Room \(/, repeats: /Repeats:/, private: /Private:/ };
+  const all: Record<string, unknown> = { ...EXTRAS, private: true };
+  for (const name of [undefined, ...Object.keys(words)]) {
+    const { ask, open, press, changes } = await onPage(ONLINE);
+    const path = pathIn(await ask(name === undefined ? {} : { [name]: all[name] }));
+    const page = await open(path);
+    expect(page).toContain('Send this invite?');
+    for (const [each, line] of Object.entries(words)) expect(line.test(page), `${name}: ${each}`).toBe(each === name);
+    await press(path, 'dont-send');
+    expect(changes()).toEqual([]);
+  }
+});
+
+test('T-W1: where Microsoft does not show the mark or the Teams link, the page and Claude are told', async () => {
+  for (const [made, isRight] of [[{ ...ONLINE, sensitivity: 'private' }, true], [{ id: 'made', sensitivity: 'normal' }, false]] as const) {
+    const { ask, press } = await onPage(made);
+    const wanted = { teams_link: true, private: true };
+    const asked = await ask(wanted);
+    const page = await press(pathIn(asked), 'send');
+    const { text } = await ask({ ...wanted, subject: 'another' });
+    expect(text).toContain('/approvals/');
+    for (const told of [/does not show a Teams link/, /does not show that it is marked as private/]) expect(told.test(page)).toBe(!isRight);
+  }
+});
+
+test('T-W1: such an app is told of all of it, only where the calendar is on, and what is not right is refused as on the card', async () => {
+  const { h, token, ask, changes } = await onPage(ONLINE);
+  const names = ['teams_link', 'optional', 'rooms', 'repeats', 'private'];
+  const toolIn = async (of: typeof h, as: string) => (await toolsFor(of, as, {})).find(({ name }) => name === 'cec_create_event');
+  const tool = await toolIn(h, token);
+  expect(Object.keys(tool?.inputSchema.properties ?? {})).toEqual(expect.arrayContaining(names));
+  expect(tool?.description).toMatch(/link to a page.*the private mark are there only when they are given/);
+  expect(tool?.description).not.toMatch(/\bcard\b|No repeating events/);
+  const off = await connectedCalendar({ approvalBoxEnabled: true, approvalCardEnabled: true });
+  const before = await toolIn(off.h, off.token);
+  expect(Object.keys(before?.inputSchema.properties ?? {}).filter((name) => names.includes(name))).toEqual([]);
+  expect(before?.description).toContain('No repeating events');
+  for (const extra of [{ private: 'zz' }, { rooms: many(6) }, { repeats: { every: 'week' } }]) {
+    const { text, isError } = await ask(extra);
+    expect(isError).toBe(true);
+    expect(text).toMatch(/Nothing was done\.$/);
+  }
+  expect(changes()).toEqual([]);
 });

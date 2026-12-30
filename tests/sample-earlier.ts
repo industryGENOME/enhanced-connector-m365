@@ -36,7 +36,6 @@ interface Kind {
 }
 
 const MESSAGES = ['email', 'reply', 'forward', 'invite', 'chat', 'channel'];
-export const WITH_TEAMS = 'an invite with a Teams link';
 export const DRAFT_ONLY = 'a draft, where the link of a file was refused';
 /** Everything that a card is for. */
 export const KINDS: Kind[] = [
@@ -50,7 +49,7 @@ export const KINDS: Kind[] = [
     },
   })),
   {
-    what: WITH_TEAMS,
+    what: 'an invite with a Teams link',
     detail: NOT_DONE,
     async ready() {
       const { h, token, browser } = await connectedCalendar({ approvalBoxEnabled: true, approvalCardEnabled: true, calendarEnabled: true });
@@ -121,9 +120,20 @@ const MARKED: Record<string, readonly [string, string]> = {
   cec_create_event: ['optional people, rooms and the private mark are there', 'optional people and rooms are there'],
 };
 
+const EXTRAS = ['teams_link', 'optional', 'rooms', 'repeats', 'private'];
+
+/** What an invite takes besides, as an app without the card was told of it before the page could show it: not at all. */
+function withoutExtrasOnPage<T extends { name: string }>(tool: T): T {
+  const before = structuredClone(tool) as T & { description: string; inputSchema: { properties: Record<string, unknown> }; _meta?: object };
+  if (tool.name !== 'cec_create_event' || before._meta || !('teams_link' in before.inputSchema.properties)) return tool;
+  before.inputSchema.properties = Object.fromEntries(Object.entries(before.inputSchema.properties).filter(([name]) => !EXTRAS.includes(name)));
+  before.description = before.description.replace(/A Teams link, repeats, .*$/, 'No repeating events, rooms, attachments, online meeting links or optional attendees.');
+  return before;
+}
+
 /** The same tools as before an event could be marked as private. Anything else that is new stays in. */
 export const withoutPrivate = <T extends { name: string }>(tools: readonly T[]): T[] =>
-  tools.map((tool) => {
+  tools.map(withoutExtrasOnPage).map((tool) => {
     const [now, then] = MARKED[tool.name] ?? [];
     if (now === undefined || then === undefined) return tool;
     const before = structuredClone(tool) as T & { description: string; inputSchema: { properties: Record<string, unknown> } };

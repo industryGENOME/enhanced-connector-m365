@@ -182,7 +182,7 @@ function hasTeamsLink({ onlineMeeting }: Record<string, unknown>): boolean {
 /**
  * cec_create_event. It exists only on a copy where invites are switched on: see `createApp`. `box` says
  * whether the person approves in the connector's own box. With `takesExtras` it also takes a Teams link,
- * repeats, optional people and rooms, by the card alone: only the card names them.
+ * repeats, optional people, rooms and the private mark, which the card and the approval page both name.
  */
 export function createEventTool(graph: GraphClient, box: boolean, takesExtras: boolean): WriteTool {
   const approval = box
@@ -192,25 +192,22 @@ export function createEventTool(graph: GraphClient, box: boolean, takesExtras: b
     `Creates one calendar event and invites people to it. It is made in the calendar of a linked account. ${how} Microsoft sends the invitations as soon as the event is saved. ${limits}`;
   const extras =
     'A Teams link, repeats, optional people, rooms and the private mark are there only when they are given, so give them only when the person asks for them. A room is not booked until it has accepted. No attachments.';
+  const more = {
+    teams_link: { type: 'boolean', description: 'True for a Teams meeting with a link.' },
+    optional: { type: 'array', items: { type: 'string' }, maxItems: MAX_PEOPLE, description: `People who are invited as optional, written as in "attendees". At most ${MAX_PEOPLE} people in all.` },
+    rooms: { type: 'array', items: { type: 'string' }, maxItems: MAX_ROOMS, description: 'Rooms to ask for, each by its email address.' },
+    repeats: REPEATS_INPUT,
+    private: PRIVATE_INPUT,
+  };
   return {
     kind: 'write',
     guarded: true,
     name: 'cec_create_event',
     title: 'Calendar: create an event',
     description: describe(approval),
-    onPage: describe(SENT_ON_PAGE),
+    onPage: takesExtras ? describe(SENT_ON_PAGE, extras) : describe(SENT_ON_PAGE),
     onCard: takesExtras ? describe(SENT_ON_CARD, extras) : describe(SENT_ON_CARD),
-    ...(takesExtras
-      ? {
-          inputOnCard: {
-            teams_link: { type: 'boolean', description: 'True for a Teams meeting with a link.' },
-            optional: { type: 'array', items: { type: 'string' }, maxItems: MAX_PEOPLE, description: `People who are invited as optional, written as in "attendees". At most ${MAX_PEOPLE} people in all.` },
-            rooms: { type: 'array', items: { type: 'string' }, maxItems: MAX_ROOMS, description: 'Rooms to ask for, each by its email address.' },
-            repeats: REPEATS_INPUT,
-            private: PRIVATE_INPUT,
-          },
-        }
-      : {}),
+    ...(takesExtras ? { inputOnCard: more, inputOnPage: more } : {}),
     input: {
       subject: { type: 'string', description: 'One line of text.' },
       ...TIME_INPUT,
@@ -230,14 +227,15 @@ export function createEventTool(graph: GraphClient, box: boolean, takesExtras: b
     async plan(account, args, _personId, usesCard) {
       const { subject, start, end, time_zone: timeZone, attendees, body } = args as unknown as Event;
       const { teams_link: teamsLink = false, optional = [], rooms = [], repeats, private: isPrivate = false } = args as Extras;
-      if (!usesCard && hasAny(args)) {
-        return { refused: 'A Teams link, repeats, optional people, rooms and the private mark work only where the approval card can be shown in the chat, and this app did not say that it can show it.' };
-      }
       const count = attendees.length + optional.length;
       const people = `${count} ${count === 1 ? 'person' : 'people'}`;
       const action = `1 event in the calendar of "${account.alias}" and invite ${people}. Microsoft sends the invitations as soon as the event is saved`;
       const shownAs = (label: string, list: readonly string[]) => (list.length > 0 ? [{ label, list: list.map((address) => ({ address })) }] : []);
       const asMicrosoftHas = (list: readonly string[], type: string) => list.map((address) => ({ emailAddress: { address }, type }));
+      const asked = [
+        ...(repeats === undefined ? [] : [['Repeats', wordsOf(repeats, start)] as const]),
+        ...(isPrivate ? [['Private', 'yes'] as const] : []),
+      ];
       return {
         itemIds: [],
         summary: `create ${action}`,
@@ -250,6 +248,8 @@ export function createEventTool(graph: GraphClient, box: boolean, takesExtras: b
             ['Start', start],
             ['End', end],
             ['Time zone', timeZone],
+            ...(teamsLink ? [['Teams link', 'yes'] as const] : []),
+            ...asked,
           ],
           text: body,
           onCard: {
@@ -259,8 +259,7 @@ export function createEventTool(graph: GraphClient, box: boolean, takesExtras: b
               // The tool takes no place.
               ['Place', 'none'],
               teamsLink ? ['Teams link', 'yes'] : ['Online meeting', 'none'],
-              ...(repeats === undefined ? [] : [['Repeats', wordsOf(repeats, start)] as const]),
-              ...(isPrivate ? [['Private', 'yes'] as const] : []),
+              ...asked,
             ],
           },
           // What becomes of its card has words of its own where the calendar is on, and else those of before.
