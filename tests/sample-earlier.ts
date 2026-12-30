@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect } from 'vitest';
+import { CONNECTOR_VERSION } from '../src/config.js';
 import { connectClaude, openBrowser, type Browser } from './browser.js';
 import type { Harness } from './helpers.js';
 import { callAsIs, callCard, CARD_ADDRESS, cardPage, connectedCardFiles, keyOf, LARGE, openCard, textOf, type Answer } from './sample-card.js';
@@ -112,6 +113,27 @@ export const withoutVersion = <T extends { name: string }>(tools: readonly T[]):
     if (/^cec_card_(?:show|press)$/.test(tool.name)) delete before.inputSchema.properties.version;
     return before;
   });
+
+/** What is new in each calendar tool that takes the private mark, and the words from before. */
+const MARKED: Record<string, readonly [string, string]> = {
+  cec_save_entry: ['', ''],
+  cec_change_event: ['its subject, time, place, people or private mark.', 'its subject, time, place or people.'],
+  cec_create_event: ['optional people, rooms and the private mark are there', 'optional people and rooms are there'],
+};
+
+/** The same tools as before an event could be marked as private. Anything else that is new stays in. */
+export const withoutPrivate = <T extends { name: string }>(tools: readonly T[]): T[] =>
+  tools.map((tool) => {
+    const [now, then] = MARKED[tool.name] ?? [];
+    if (now === undefined || then === undefined) return tool;
+    const before = structuredClone(tool) as T & { description: string; inputSchema: { properties: Record<string, unknown> } };
+    delete before.inputSchema.properties.private;
+    before.description = before.description.replace(now, then);
+    return before;
+  });
+
+/** An answer as the version before the first release gave it, whose number stands in the snapshots. */
+export const withFirstNumber = (json: string) => json.replaceAll(`"version":"${CONNECTOR_VERSION}"`, '"version":"0.1.0"').replaceAll(`"version": "${CONNECTOR_VERSION}"`, '"version": "0.1.0"');
 
 /** The rows of the card's own two tools that were refused. */
 export const refusedRows = (h: Harness) => auditRows(h).filter(({ tool, outcome }) => String(tool).startsWith('cec_card_') && outcome === 'refused-code');

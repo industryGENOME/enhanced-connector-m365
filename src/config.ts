@@ -1,6 +1,6 @@
 /** The name Claude and people see. A copy may show Claude a title of its own: `connectorTitle`. */
 export const CONNECTOR_NAME = 'Enhanced Connector for Microsoft 365';
-export const CONNECTOR_VERSION = '0.1.0';
+export const CONNECTOR_VERSION = '1.0.0';
 
 /** The only redirect accepted in version 1. */
 export const CLAUDE_CALLBACK = 'https://claude.ai/api/mcp/auth_callback';

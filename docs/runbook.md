@@ -52,7 +52,7 @@ az deployment group what-if -g $GROUP --template-file standard.bicep --parameter
 az deployment group create -g $GROUP --name connector --template-file standard.bicep --parameters @params.json registryToken="$REGISTRY_TOKEN"
 ```
 
-Give each image its own tag: the same tag again may not start a new version. Do it while nobody is using the connector. For a moment the old and the new version both run, and the records in the state folder are meant for one at a time.
+The tag of an image starts with its version, such as `1.0.0-`, and `CHANGELOG.md` says what is new in each. Give each image its own tag: the same tag again may not start a new version. Do it while nobody is using the connector. For a moment the old and the new version both run, and the records in the state folder are meant for one at a time.
 
 To go back, put the earlier image in `params.json` and deploy again. One limit: once a signature is saved on the new page, an image from before that page cannot send with a signature from that account until the account's signature file is removed from the `signatures` folder of the `state` share.
 
@@ -820,9 +820,9 @@ Switch them on or off as the three under "Switch one on or off". Each is off unl
 | Calendar: read an event | `cec_read_event` | One event with its people and text | No |
 | Calendar: find people | `cec_find_people` | Colleagues by name, and who is in a group | No |
 | Calendar: find free times | `cec_find_times` | When up to 20 colleagues are free or busy, and times that suit all. Never what they are doing | No |
-| Calendar: save an own entry | `cec_save_entry` | Makes or changes an entry with nobody else on it | No |
-| Calendar: create an event | `cec_create_event` | Sends an invite, if asked for with a Teams link, repeats, optional people and rooms | On a card |
-| Calendar: change a meeting | `cec_change_event` | Changes subject, time, place or people of your own meeting | On a card |
+| Calendar: save an own entry | `cec_save_entry` | Makes or changes an entry with nobody else on it, and marks it as private or not | No |
+| Calendar: create an event | `cec_create_event` | Sends an invite, if asked for with a Teams link, repeats, optional people, rooms and marked as private | On a card |
+| Calendar: change a meeting | `cec_change_event` | Changes subject, time, place, people or the private mark of your own meeting | On a card |
 | Calendar: cancel a meeting | `cec_cancel_event` | Cancels your own meeting, one date of it or the whole series | On a card |
 | Calendar: answer an invitation | `cec_answer_invite` | Accepts, accepts as tentative or declines | On a card |
 | Email: list folders | `cec_list_mail_folders` | The mail folders, with those inside them | No |

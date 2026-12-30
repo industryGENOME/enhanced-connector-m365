@@ -3,32 +3,32 @@
     "a pass",
     "a pass",
     "GET /me/mailboxSettings/timeZone ",
-    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
+    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,sensitivity,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
     "PATCH /me/events/a {\"subject\":\"new subject\",\"attendees\":[{\"type\":\"required\",\"status\":{\"response\":\"accepted\",\"time\":\"2037-01-05T08:00:00Z\"},\"emailAddress\":{\"name\":\"Sample anna\",\"address\":\"anna@sample.test\"}},{\"type\":\"resource\",\"status\":{\"response\":\"accepted\",\"time\":\"2037-01-05T08:00:00Z\"},\"emailAddress\":{\"name\":\"Sample room\",\"address\":\"room@sample.test\"}},{\"emailAddress\":{\"address\":\"far@other.test\"},\"type\":\"required\"}]}"
   ],
   "a meeting cancelled": [
     "a pass",
-    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
+    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,sensitivity,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
     "a pass",
     "GET /me/mailboxSettings/timeZone ",
-    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
+    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,sensitivity,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
     "POST /me/events/a/cancel {\"Comment\":\"sorry <b>all</b>\"}"
   ],
   "a series cancelled": [
     "a pass",
-    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
+    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,sensitivity,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
     "a pass",
     "GET /me/mailboxSettings/timeZone ",
     "GET /me/events/a/instances?startDateTime=2037-02-08T19:00:00.000Z&endDateTime=2041-01-01T00:00:00.000Z&$select=id,start,end,isCancelled,attendees&$top=100 ",
-    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
+    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,sensitivity,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
     "POST /me/events/a/cancel {}"
   ],
   "an invitation declined": [
     "a pass",
-    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
+    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,sensitivity,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
     "a pass",
     "GET /me/mailboxSettings/timeZone ",
-    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
+    "GET /me/events/a?$select=id,subject,start,end,isAllDay,isCancelled,sensitivity,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees ",
     "POST /me/events/a/decline {\"comment\":\"cannot come\",\"sendResponse\":true}"
   ],
   "out-of-office turned on": [

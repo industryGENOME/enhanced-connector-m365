@@ -1,6 +1,6 @@
 {
   "name": "enhanced-connector-m365",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Enhanced Connector for Microsoft 365: MCP connector on Microsoft Graph. Code only, never data.",
   "type": "module",

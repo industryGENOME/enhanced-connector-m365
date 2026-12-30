@@ -4,7 +4,7 @@ import { GRAPH, type Harness } from '../helpers.js';
 import { callNewer, FORM_AND_LINK, LONG_BODY, pathOfPage } from '../sample-box.js';
 import { callCard, CARD, connectedCardFiles, keyOf, textOf } from '../sample-card.js';
 import { toolsFor } from '../sample-regulated.js';
-import { withoutVersion } from '../sample-earlier.js';
+import { withFirstNumber, withoutPrivate, withoutVersion } from '../sample-earlier.js';
 import { connectedFiles, pageOfFile, webUrlOf } from '../sample-files.js';
 import { quiet } from '../sample-hostile.js';
 import { EMAIL } from '../sample-mail.js';
@@ -80,7 +80,7 @@ test('T-B1: the line of a file that goes as a sharing link stands below the form
 const markOf = (value: unknown) =>
   createHash('sha256')
     .update(
-      JSON.stringify(value)
+      withFirstNumber(JSON.stringify(value))
         .replace(/[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}/g, 'UUID')
         .replace(/Request: [\w-]+/g, 'Request: ID')
         .replace(/approvals\/[\w-]+/g, 'approvals/ID')
@@ -163,7 +163,7 @@ test('T-B2: only the four email tools take formatted, and nothing else in the wo
   const told: Record<string, Record<string, string>> = {};
   const taking: string[][] = [];
   for (const [app, capabilities] of [['card', CARD], ['page', FORM_AND_LINK]] as const) {
-    const tools = withoutVersion(withoutPictures((await toolsFor(h, token, capabilities)) as unknown as Listed[]));
+    const tools = withoutPrivate(withoutVersion(withoutPictures((await toolsFor(h, token, capabilities)) as unknown as Listed[])));
     taking.push(tools.filter(({ inputSchema }) => 'formatted' in inputSchema.properties).map(({ name }) => name).toSorted());
     told[app] = Object.fromEntries(
       tools.map((tool) => {

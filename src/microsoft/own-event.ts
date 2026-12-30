@@ -1,7 +1,7 @@
 import type { LinkedAccount } from '../accounts/store.js';
 import { quoted, visible, type Addressee } from '../guardrails/shown.js';
 import { NotBegun, ToolFailure, type Refusal } from '../tools.js';
-import { clockOf, repeatsOf, timeOf } from './calendar.js';
+import { clockOf, markFor, problemWithPrivate, repeatsOf, timeOf } from './calendar.js';
 import { clockIn, dayAndTime, IN_THE_PAST, instantOf, problemWithTimes } from './create-event.js';
 import { GraphError, reasonOf, type GraphClient } from './graph.js';
 import { problemWithPlace, problemWithSubject } from './input.js';
@@ -12,7 +12,7 @@ export const EVENT_PERMISSIONS = ['Calendars.ReadWrite'];
 
 /** Not the text: no tool that changes an event needs it. */
 const FIELDS =
-  '$select=id,subject,start,end,isAllDay,isCancelled,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees';
+  '$select=id,subject,start,end,isAllDay,isCancelled,sensitivity,isOrganizer,organizer,responseStatus,isOnlineMeeting,onlineMeeting,onlineMeetingUrl,type,seriesMasterId,recurrence,location,attendees';
 
 type Fields = Record<string, unknown>;
 
@@ -44,6 +44,7 @@ export interface Wanted {
   end?: string;
   time_zone?: string;
   place?: string;
+  private?: boolean;
 }
 
 /** For a refusal: the link is in the text, and a new text would lose it (SRC-60). */
@@ -63,11 +64,12 @@ export const isSelf = ({ signInName }: LinkedAccount, entry: Fields) =>
   addressIn(entry) === signInName.toLowerCase() || (entry.status as { response?: unknown } | null | undefined)?.response === 'organizer';
 
 /** What is wrong with the arguments that both tools have, or undefined. */
-export function problemWithWanted({ subject, start, end, time_zone: zone, place }: Fields): string | undefined {
+export function problemWithWanted({ subject, start, end, time_zone: zone, place, private: mark }: Fields): string | undefined {
   const hasTime = [start, end, zone].some((value) => value !== undefined);
   return (
     (subject === undefined ? undefined : problemWithSubject(subject)) ??
     (place === undefined ? undefined : problemWithPlace(place)) ??
+    problemWithPrivate(mark) ??
     // Whether the start may be in the past is known only once it is known whether this is a series.
     (hasTime ? problemWithTimes(start, end, zone, true) : undefined)
   );
@@ -152,7 +154,7 @@ export const peopleShown = (list: readonly Fields[]) =>
  * is not on the card.
  */
 export const boundPartsOf = ({ event, isOnline, subject, place, attendees = [] }: KnownEvent): string[] => [
-  JSON.stringify([event.type, event.seriesMasterId, event.recurrence, isOnline, subject, place, event.start, event.end, event.isAllDay, attendees.map((entry) => [entry.type, entry.emailAddress])]),
+  JSON.stringify([event.type, event.seriesMasterId, event.recurrence, isOnline, subject, place, event.start, event.end, event.isAllDay, event.sensitivity, attendees.map((entry) => [entry.type, entry.emailAddress])]),
 ];
 
 /** When the event is, for the card. */
@@ -165,11 +167,13 @@ export function whenOf({ event }: KnownEvent): string {
 }
 
 export const placeShown = (place: string) => (place ? quoted(place) : 'none');
+/** Microsoft has two more marks than `private`. The card names them, as either answer takes them away. */
+const MARKS = new Map([['normal', 'no'], ['private', 'yes'], ['personal', 'marked as personal'], ['confidential', 'marked as confidential']]);
 export const messageShown = (message = '') => (message ? quoted(message) : 'none');
 
 /** One thing that changes, as the card shows it. */
 export interface Change {
-  label: 'Subject' | 'Time' | 'Time zone' | 'Place';
+  label: 'Subject' | 'Time' | 'Time zone' | 'Place' | 'Private';
   before: string;
   after: string;
 }
@@ -211,6 +215,10 @@ export function workOut({ event, kind, subject, place }: KnownEvent, wanted: Wan
   if (wanted.place !== undefined && wanted.place !== place) {
     fields.location = { displayName: wanted.place };
     changes.push({ label: 'Place', before: placeShown(place), after: placeShown(wanted.place) });
+  }
+  if (wanted.private !== undefined && event.sensitivity !== markFor(wanted.private)) {
+    fields.sensitivity = markFor(wanted.private);
+    changes.push({ label: 'Private', before: MARKS.get(String(event.sensitivity)) ?? 'not given', after: wanted.private ? 'yes' : 'no' });
   }
   return { fields, changes };
 }

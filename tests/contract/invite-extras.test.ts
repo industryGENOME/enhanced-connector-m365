@@ -158,7 +158,7 @@ test('T-M9: a repeating invite without an end or over a year is refused, as is a
 test('T-M9: where the card cannot be shown, and with the calendar off, none of this can be asked for', async () => {
   const { h, token, changes } = await connectedOwn();
   const off = await connectedCalendar({ approvalBoxEnabled: true, approvalCardEnabled: true });
-  for (const extra of [{ teams_link: true }, { optional: ['x@sample.test'] }, { rooms: ['x@sample.test'] }, { repeats: { every: 'week', times: 2 } }]) {
+  for (const extra of [{ teams_link: true }, { optional: ['x@sample.test'] }, { rooms: ['x@sample.test'] }, { repeats: { every: 'week', times: 2 } }, { private: true }]) {
     const { text, isError } = await callTool(h, token, 'cec_create_event', { ...EVENT, ...TIME, ...extra });
     expect(isError).toBe(true);
     expect(text).toMatch(/approval card.*Nothing was done\.$/);
@@ -183,4 +183,17 @@ test('T-M9: where Microsoft shows no Teams link right after, the person and Clau
       expect(/does not show a Teams link/.test(words ?? '')).toBe(!isThere);
     }
   }
+});
+
+test('T-V1: an invite marked as private says so on its card and is sent with the mark, and nothing of it is there otherwise', async () => {
+  for (const [args, sensitivity, isShown] of [[{ private: true }, 'private', true], [{ private: true }, 'normal', true], [{ private: false }, 'normal', false]] as const) {
+    const { invite, open, changes } = await connectedOwn([], making({ id: 'made', sensitivity }));
+    const card = await open(await invite({ ...TIME, ...args }));
+    expect(/Private\s*yes/.test(card.text())).toBe(isShown);
+    await card.press('Send');
+    expect(changes()[0]?.body.sensitivity).toBe(isShown ? 'private' : undefined);
+    expect((card.told[0] ?? '').includes('Microsoft does not show that it is marked as private')).toBe(isShown && sensitivity === 'normal');
+  }
+  const { invite } = await connectedOwn();
+  expect(textOf(await invite({ ...TIME, private: 'zz' }))).toBe('"private" must be true or false. Nothing was done.');
 });

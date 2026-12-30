@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { LinkedAccount } from '../accounts/store.js';
 import { ToolFailure, type WriteTool } from '../tools.js';
-import { problemWithAccount } from './calendar.js';
+import { checkOfMark, markFor, PRIVATE_INPUT, problemWithAccount, problemWithPrivate } from './calendar.js';
 import { GraphError, reasonOf, type GraphClient } from './graph.js';
 import {
   approvedInBox,
@@ -42,6 +42,7 @@ interface Extras {
   optional?: string[];
   rooms?: string[];
   repeats?: Repeats;
+  private?: boolean;
 }
 
 /** The three that say when an event is, for each tool that takes them. */
@@ -145,20 +146,22 @@ function problemWith(
   );
 }
 
-const hasAny = ({ teams_link: teamsLink, optional = [], rooms = [], repeats }: Extras) =>
-  teamsLink === true || optional.length > 0 || rooms.length > 0 || repeats !== undefined;
+const hasAny = ({ teams_link: teamsLink, optional = [], rooms = [], repeats, private: isPrivate }: Extras) =>
+  teamsLink === true || optional.length > 0 || rooms.length > 0 || repeats !== undefined || isPrivate === true;
 
 /** The same with what an invite can have besides. */
 function problemWithAll(args: Record<string, unknown>, account: LinkedAccount) {
-  const { teams_link: teamsLink, optional, rooms, repeats, ...usual } = args;
+  const { teams_link: teamsLink, optional, rooms, repeats, private: isPrivate, ...usual } = args;
   const { start, time_zone: zone, attendees } = usual;
   const names = ['subject', 'start', 'end', 'time_zone', 'attendees', 'body'];
   if (Object.keys(usual).some((name) => !names.includes(name))) {
-    return `${takesOnly(['alias', ...names, 'teams_link', 'optional', 'rooms', 'repeats'], true)} It has no attachments.`;
+    return `${takesOnly(['alias', ...names, 'teams_link', 'optional', 'rooms', 'repeats', 'private'], true)} It has no attachments.`;
   }
   const problem = problemWith(usual, true);
   if (problem !== undefined) return problem;
   if (teamsLink !== undefined && typeof teamsLink !== 'boolean') return '"teams_link" must be true or false.';
+  const notMark = problemWithPrivate(isPrivate);
+  if (notMark !== undefined) return notMark;
   const wrong = problemWithInvited([
     { most: MAX_PEOPLE, what: 'people', lists: { attendees, optional } },
     { most: MAX_ROOMS, what: 'rooms', lists: { rooms } },
@@ -188,7 +191,7 @@ export function createEventTool(graph: GraphClient, box: boolean, takesExtras: b
   const describe = (how: string, limits = 'No repeating events, rooms, attachments, online meeting links or optional attendees.') =>
     `Creates one calendar event and invites people to it. It is made in the calendar of a linked account. ${how} Microsoft sends the invitations as soon as the event is saved. ${limits}`;
   const extras =
-    'A Teams link, repeats, optional people and rooms are there only when they are given, so give them only when the person asks for them. A room is not booked until it has accepted. No attachments.';
+    'A Teams link, repeats, optional people, rooms and the private mark are there only when they are given, so give them only when the person asks for them. A room is not booked until it has accepted. No attachments.';
   return {
     kind: 'write',
     guarded: true,
@@ -204,6 +207,7 @@ export function createEventTool(graph: GraphClient, box: boolean, takesExtras: b
             optional: { type: 'array', items: { type: 'string' }, maxItems: MAX_PEOPLE, description: `People who are invited as optional, written as in "attendees". At most ${MAX_PEOPLE} people in all.` },
             rooms: { type: 'array', items: { type: 'string' }, maxItems: MAX_ROOMS, description: 'Rooms to ask for, each by its email address.' },
             repeats: REPEATS_INPUT,
+            private: PRIVATE_INPUT,
           },
         }
       : {}),
@@ -225,9 +229,9 @@ export function createEventTool(graph: GraphClient, box: boolean, takesExtras: b
     /** Contacts nobody: the preview is made from the arguments alone. */
     async plan(account, args, _personId, usesCard) {
       const { subject, start, end, time_zone: timeZone, attendees, body } = args as unknown as Event;
-      const { teams_link: teamsLink = false, optional = [], rooms = [], repeats } = args as Extras;
+      const { teams_link: teamsLink = false, optional = [], rooms = [], repeats, private: isPrivate = false } = args as Extras;
       if (!usesCard && hasAny(args)) {
-        return { refused: 'A Teams link, repeats, optional people and rooms work only where the approval card can be shown in the chat, and this app did not say that it can show it.' };
+        return { refused: 'A Teams link, repeats, optional people, rooms and the private mark work only where the approval card can be shown in the chat, and this app did not say that it can show it.' };
       }
       const count = attendees.length + optional.length;
       const people = `${count} ${count === 1 ? 'person' : 'people'}`;
@@ -256,6 +260,7 @@ export function createEventTool(graph: GraphClient, box: boolean, takesExtras: b
               ['Place', 'none'],
               teamsLink ? ['Teams link', 'yes'] : ['Online meeting', 'none'],
               ...(repeats === undefined ? [] : [['Repeats', wordsOf(repeats, start)] as const]),
+              ...(isPrivate ? [['Private', 'yes'] as const] : []),
             ],
           },
           // What becomes of its card has words of its own where the calendar is on, and else those of before.
@@ -277,6 +282,7 @@ export function createEventTool(graph: GraphClient, box: boolean, takesExtras: b
               isOnlineMeeting: teamsLink,
               ...(teamsLink ? { onlineMeetingProvider: 'teamsForBusiness' } : {}),
               ...(repeats === undefined ? {} : { recurrence: recurrenceOf(repeats, start, timeZone) }),
+              ...(isPrivate ? { sensitivity: markFor(true) } : {}),
               // New each time, so that the same event confirmed again is not taken for a repeat.
               transactionId: randomUUID(),
             });
@@ -284,7 +290,12 @@ export function createEventTool(graph: GraphClient, box: boolean, takesExtras: b
             const { id } = event;
             if (typeof id !== 'string' || !id) throw new GraphError('Microsoft Graph gave the event no ID');
             const check =
-              teamsLink && !hasTeamsLink(event) ? 'Microsoft does not show a Teams link yet: look at the event in the calendar to see whether it has one.' : undefined;
+              [
+                teamsLink && !hasTeamsLink(event) ? 'Microsoft does not show a Teams link yet: look at the event in the calendar to see whether it has one.' : undefined,
+                isPrivate ? checkOfMark(event, true) : undefined,
+              ]
+                .filter((line) => line !== undefined)
+                .join(' ') || undefined;
             return {
               itemIds: [id],
               text: [

@@ -87,6 +87,20 @@ export function timeOf({ start, end, isAllDay }: Event, zone: string): string {
  */
 const isPrivate = ({ sensitivity }: Event) => sensitivity !== 'normal';
 
+/** For each tool that marks an event as private, or takes the mark off. */
+export const PRIVATE_INPUT = {
+  type: 'boolean',
+  description: 'True marks it as private: somebody who can see this calendar then sees only that the time is taken, unless they were given more. False takes the mark off.',
+};
+export const problemWithPrivate = (value: unknown) => (value === undefined || typeof value === 'boolean' ? undefined : '"private" must be true or false.');
+export const markFor = (toBePrivate: boolean) => (toBePrivate ? 'private' : 'normal');
+
+/** What to say where Microsoft's answer does not have the mark that was asked for, or undefined. */
+export function checkOfMark({ sensitivity }: Event, wanted: boolean | undefined): string | undefined {
+  if (wanted === undefined || sensitivity === markFor(wanted)) return undefined;
+  return `Microsoft does not show that it is ${wanted ? 'marked as private' : 'no longer private'}: look at it in the calendar.`;
+}
+
 function placeOf({ location }: Event): string {
   const { displayName } = (location ?? {}) as { displayName?: unknown };
   return (typeof displayName === 'string' && onOneLine(displayName)) || 'none';

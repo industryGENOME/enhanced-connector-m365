@@ -213,3 +213,35 @@ test('T-M7: an ID that is not there and a failure of Microsoft are told, and not
   expect(JSON.stringify(errors.mock.calls)).toContain('Microsoft Graph answered 503');
   expect(JSON.stringify([errors.mock.calls, auditRows(failing.h)])).not.toMatch(/zz|old subject|new subject/);
 });
+
+test('T-V1: an own entry is marked as private at once, new or there already, and the mark is taken off again', async () => {
+  const made = await connectedOwn([], { graph: ({ method }) => (method === 'POST' ? Response.json({ id: 'made', sensitivity: 'private' }, { status: 201 }) : undefined) });
+  const { text, isError } = await made.save({ ...ENTRY, private: true });
+  expect(isError, text).toBe(false);
+  expect(text).not.toContain('Microsoft does not show');
+  expect(made.changes()[0]?.body.sensitivity).toBe('private');
+  await made.save({ ...ENTRY, private: false });
+  expect(made.changes()[1]?.body).not.toHaveProperty('sensitivity');
+
+  const { save, read, changes } = await connectedOwn([ownEvent()]);
+  for (const [mark, sensitivity] of [[true, 'private'], [false, 'normal']] as const) {
+    const before = changes().length;
+    const answer = await save({ event_id: 'a', private: mark });
+    expect(answer.isError, answer.text).toBe(false);
+    expect(answer.text).not.toContain('Microsoft does not show');
+    expect(changes().slice(before)).toEqual([{ what: 'PATCH /me/events/a', body: { sensitivity } }]);
+    expect((await read()).text.includes('Marked as private')).toBe(mark);
+    expect((await save({ event_id: 'a', private: mark })).text).toContain('nothing to change');
+  }
+  expect((await save({ event_id: 'a', private: 'zz' })).text).toBe('"private" must be true or false. Nothing was done.');
+  expect(changes()).toHaveLength(2);
+});
+
+test('T-V1: where Microsoft does not show the mark, the answer says so', async () => {
+  const ignoring = ({ method }: OutboundCall) => (method === 'GET' ? undefined : Response.json({ id: 'a', sensitivity: 'normal' }));
+  const { save } = await connectedOwn([ownEvent()], { graph: ignoring });
+  for (const args of [{ ...ENTRY, private: true }, { event_id: 'a', private: true }]) {
+    expect((await save(args)).text).toContain('Microsoft does not show that it is marked as private: look at it in the calendar.');
+  }
+  expect((await save({ event_id: 'a', subject: 'x' })).text).not.toContain('Microsoft does not show');
+});

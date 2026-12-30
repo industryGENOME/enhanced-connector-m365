@@ -79,8 +79,8 @@ function sampleCalendar(events: readonly SampleEvent[], zone: unknown, perPage: 
       const version = call.headers.get('if-match');
       if (version !== null && version !== etagOf(changed)) return new Response(null, { status: 412 });
       // The stub keeps times in a form of its own, so a new time is seen only in what was sent.
-      const { subject, location, attendees } = { ...changed, ...(JSON.parse(call.body) as Record<string, unknown>) };
-      changeSample(changed, { subject, location, attendees });
+      const { subject, location, attendees, sensitivity } = { ...changed, ...(JSON.parse(call.body) as Record<string, unknown>) };
+      changeSample(changed, { subject, location, attendees, sensitivity });
       return Response.json(given(changed, zoneIn(call)));
     }
     const [, acted, action] = /\/me\/events\/([^/]+)\/(cancel|accept|tentativelyAccept|decline)$/.exec(pathname) ?? [];

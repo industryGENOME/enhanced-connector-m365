@@ -1,6 +1,6 @@
 import type { Shown } from '../guardrails/shown.js';
 import type { WriteTool } from '../tools.js';
-import { problemWithAccount, zoneFor } from './calendar.js';
+import { checkOfMark, PRIVATE_INPUT, problemWithAccount, zoneFor } from './calendar.js';
 import { TIME_INPUT } from './create-event.js';
 import type { GraphClient } from './graph.js';
 import { MAX_PEOPLE, MAX_PLACE, MAX_ROOMS, problemWithEventId, problemWithInvited, takesOnly } from './input.js';
@@ -64,8 +64,7 @@ function problemWithPeople(there: readonly Attendee[], wish: Wish): string | und
  * Whether Microsoft's answer has everybody who should be on it, and nobody who was taken off. That it replaces the list
  * whole is not proven (SRC-60).
  */
-async function hasPeople(answer: Response, expected: readonly Attendee[], removed: readonly Attendee[]): Promise<boolean> {
-  const { attendees } = (await answer.json().catch(() => ({}))) as { attendees?: unknown };
+function hasPeople({ attendees }: Attendee, expected: readonly Attendee[], removed: readonly Attendee[]): boolean {
   if (!Array.isArray(attendees)) return false;
   const on = new Set((attendees as Attendee[]).map(addressIn));
   return expected.map(addressIn).every((address) => !address || on.has(address)) && !removed.some((entry) => on.has(addressIn(entry)));
@@ -78,7 +77,7 @@ async function hasPeople(answer: Response, expected: readonly Attendee[], remove
  */
 export function changeEventTool(graph: GraphClient): WriteTool {
   const description =
-    'Changes a meeting that this account organized: its subject, time, place or people. This call only prepares it: a card in the chat shows old and new to the person, who changes it or leaves it there. Give only what is to change. Microsoft then tells the people on it. With an event ID it is one date, with a series ID the whole series. The text of a meeting is never changed. For an entry with nobody else on it use cec_save_entry.';
+    'Changes a meeting that this account organized: its subject, time, place, people or private mark. This call only prepares it: a card in the chat shows old and new to the person, who changes it or leaves it there. Give only what is to change. Microsoft then tells the people on it. With an event ID it is one date, with a series ID the whole series. The text of a meeting is never changed. For an entry with nobody else on it use cec_save_entry.';
   const people = (what: string, most: number) => ({ type: 'array', items: { type: 'string' }, maxItems: most, description: `${what}: one plain email address per entry, with no display name.` });
   return {
     kind: 'write',
@@ -93,6 +92,7 @@ export function changeEventTool(graph: GraphClient): WriteTool {
       subject: { type: 'string', description: 'The new subject, one line of text.' },
       ...TIME_INPUT,
       place: { type: 'string', maxLength: MAX_PLACE, description: 'The new place, one line of text. An empty one takes the place out.' },
+      private: PRIVATE_INPUT,
       add_attendees: people('People to add', MAX_PEOPLE),
       add_optional: people('People to add as optional', MAX_PEOPLE),
       add_rooms: people('Rooms to add', MAX_ROOMS),
@@ -100,16 +100,16 @@ export function changeEventTool(graph: GraphClient): WriteTool {
     },
     required: ['event_id'],
     problemWith(args, account) {
-      const { event_id: id, subject, start, end, time_zone: zone, place, add_attendees: attendees, add_optional: optional, add_rooms: rooms, remove, ...others } = args;
+      const { event_id: id, subject, start, end, time_zone: zone, place, private: mark, add_attendees: attendees, add_optional: optional, add_rooms: rooms, remove, ...others } = args;
       const problem = problemWithAccount(account);
       if (problem !== undefined) return problem;
       if ('body' in others) return `This tool does not change the text of a meeting. ${KEEPS_LINK}`;
       if (Object.keys(others).length > 0) {
-        return takesOnly(['alias', 'event_id', 'subject', 'start', 'end', 'time_zone', 'place', 'add_attendees', 'add_optional', 'add_rooms', 'remove'], true);
+        return takesOnly(['alias', 'event_id', 'subject', 'start', 'end', 'time_zone', 'place', 'private', 'add_attendees', 'add_optional', 'add_rooms', 'remove'], true);
       }
       const wrong =
         problemWithEventId(id) ??
-        problemWithWanted({ subject, start, end, time_zone: zone, place }) ??
+        problemWithWanted({ subject, start, end, time_zone: zone, place, private: mark }) ??
         problemWithInvited([
           { most: MAX_PEOPLE, what: 'people', lists: { add_attendees: attendees, add_optional: optional } },
           { most: MAX_ROOMS, what: 'rooms', lists: { add_rooms: rooms } },
@@ -117,7 +117,7 @@ export function changeEventTool(graph: GraphClient): WriteTool {
         ]);
       if (wrong !== undefined) return wrong;
       const isNone = (value: unknown) => value === undefined || (Array.isArray(value) && value.length === 0);
-      return [subject, start, place, attendees, optional, rooms, remove].every(isNone) ? 'Give what is to change.' : undefined;
+      return [subject, start, place, mark, attendees, optional, rooms, remove].every(isNone) ? 'Give what is to change.' : undefined;
     },
 
     async plan(account, args, personId) {
@@ -165,6 +165,7 @@ export function changeEventTool(graph: GraphClient): WriteTool {
           ...factOf('Time', whenOf(own)),
           ...(changeOf('Time zone') ? factOf('Time zone', '') : []),
           ...factOf('Place', placeShown(own.place)),
+          ...(changeOf('Private') ? factOf('Private', '') : []),
           // That Microsoft then does this is assumed.
           ...(own.kind === 'series' ? [['Dates', 'a date that was changed by itself may lose that change'] as const] : []),
           ['Who hears of it', names ? 'everybody named here: Microsoft sends them the change' : 'nobody else'],
@@ -180,8 +181,14 @@ export function changeEventTool(graph: GraphClient): WriteTool {
         cardTitle: 'Change this meeting?',
         async run({ shownOn }) {
           const answer = await changeOwn(graph, pass, own, fields, 'Changing the meeting did not finish. It may or may not be changed, and people may have been told: look at the calendar before trying again.');
+          const now = ((await answer.json().catch(() => undefined)) ?? {}) as Attendee;
           const check =
-            isOtherPeople && !(await hasPeople(answer, after, removed)) ? `Microsoft does not show the same people as the ${shownOn} did: look at the meeting in the calendar.` : undefined;
+            [
+              isOtherPeople && !hasPeople(now, after, removed) ? `Microsoft does not show the same people as the ${shownOn} did: look at the meeting in the calendar.` : undefined,
+              changeOf('Private') ? checkOfMark(now, wish.private) : undefined,
+            ]
+              .filter((line) => line !== undefined)
+              .join(' ') || undefined;
           return {
             itemIds: [own.id],
             text: [

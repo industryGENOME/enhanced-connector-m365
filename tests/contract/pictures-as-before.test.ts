@@ -4,7 +4,7 @@ import { GRAPH, type Harness } from '../helpers.js';
 import { callNewer, FORM_AND_LINK, pathOfPage } from '../sample-box.js';
 import { callCard, CARD, connectedCardFiles, keyOf } from '../sample-card.js';
 import { toolsFor } from '../sample-regulated.js';
-import { withoutVersion } from '../sample-earlier.js';
+import { withFirstNumber, withoutPrivate, withoutVersion } from '../sample-earlier.js';
 import { connectedFiles } from '../sample-files.js';
 import { quiet } from '../sample-hostile.js';
 import { EMAIL } from '../sample-mail.js';
@@ -28,7 +28,7 @@ afterEach(() => {
 const markOf = (value: unknown) =>
   createHash('sha256')
     .update(
-      JSON.stringify(value)
+      withFirstNumber(JSON.stringify(value))
         .replace(/[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}/g, 'UUID')
         .replace(/Request: [\w-]+/g, 'Request: ID')
         .replace(/approvals\/[\w-]+/g, 'approvals/ID')
@@ -95,7 +95,7 @@ test('T-C7: the lists change by the one new tool and what the four email tools s
     const { h, token } = await connectedFiles({ ...REST, approvalCardEnabled });
     for (const [app, capabilities] of [['card', CARD], ['page', FORM_AND_LINK]] as const) {
       const tools = (await toolsFor(h, token, capabilities)) as unknown as { name: string; inputSchema: { properties: object } }[];
-      const before = approvalCardEnabled ? withoutVersion(withoutPictures(tools)) : tools;
+      const before = withoutPrivate(approvalCardEnabled ? withoutVersion(withoutPictures(tools)) : tools);
       told[approvalCardEnabled ? app : `${app}, without the card`] = Object.fromEntries(before.map((tool) => [tool.name, markOf(tool)]));
       seen.push([tools.some(({ name }) => name === HAND_OVER), tools.filter(({ inputSchema }) => 'pictures' in inputSchema.properties).map(({ name }) => name).toSorted()]);
     }

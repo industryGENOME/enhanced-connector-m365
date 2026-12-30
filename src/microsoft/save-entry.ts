@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { NotBegun, ToolFailure, type WriteTool } from '../tools.js';
-import { problemWithAccount } from './calendar.js';
+import { checkOfMark, markFor, PRIVATE_INPUT, problemWithAccount } from './calendar.js';
 import { problemWithTimes, TIME_INPUT } from './create-event.js';
 import { idOf, reasonOf, type GraphClient } from './graph.js';
 import { MAX_PLACE, MAX_TEXT, problemWithBody, problemWithEventId, takesOnly } from './input.js';
@@ -13,6 +13,13 @@ interface Entry extends Wanted {
 }
 
 const asText = (content: string) => ({ contentType: 'Text', content });
+
+/** The text of an answer, with what to look at where Microsoft's answer does not have the mark that was asked for. */
+async function withCheck(text: string, answer: Response, wanted: boolean | undefined): Promise<string> {
+  if (wanted === undefined) return text;
+  const check = checkOfMark(((await answer.json().catch(() => undefined)) ?? {}) as Record<string, unknown>, wanted);
+  return check === undefined ? text : `${text} ${check}`;
+}
 
 /**
  * cec_save_entry: direct, so it only ever touches what nobody else is on. `hasInvites` says whether the tools
@@ -49,22 +56,23 @@ export function saveEntryTool(graph: GraphClient, hasInvites: boolean): WriteToo
       ...TIME_INPUT,
       place: { type: 'string', maxLength: MAX_PLACE, description: 'One line of text. An empty one takes the place out.' },
       body: { type: 'string', maxLength: MAX_TEXT, description: 'Plain text. In an entry that is there it takes the place of the whole text.' },
+      private: PRIVATE_INPUT,
     },
-    problemWith({ event_id: id, subject, start, end, time_zone: zone, place, body, ...others }, account) {
+    problemWith({ event_id: id, subject, start, end, time_zone: zone, place, body, private: mark, ...others }, account) {
       const problem = problemWithAccount(account);
       if (problem !== undefined) return problem;
       if (Object.keys(others).length > 0) {
-        return `${takesOnly(['alias', 'event_id', 'subject', 'start', 'end', 'time_zone', 'place', 'body'], true)} ${forNobodyElse}`;
+        return `${takesOnly(['alias', 'event_id', 'subject', 'start', 'end', 'time_zone', 'place', 'body', 'private'], true)} ${forNobodyElse}`;
       }
-      const wrong = problemWithWanted({ subject, start, end, time_zone: zone, place }) ?? (body === undefined ? undefined : problemWithBody(body));
+      const wrong = problemWithWanted({ subject, start, end, time_zone: zone, place, private: mark }) ?? (body === undefined ? undefined : problemWithBody(body));
       if (wrong !== undefined) return wrong;
       if (id === undefined) return subject === undefined ? 'A new entry needs a "subject".' : problemWithTimes(start, end, zone);
-      if ([subject, start, place, body].every((value) => value === undefined)) return 'Give what is to change.';
+      if ([subject, start, place, body, mark].every((value) => value === undefined)) return 'Give what is to change.';
       return problemWithEventId(id);
     },
 
     async plan(account, args, personId) {
-      const { event_id: id, subject, start, end, time_zone: timeZone, place, body } = args as Entry;
+      const { event_id: id, subject, start, end, time_zone: timeZone, place, body, private: mark } = args as Entry;
       if (id === undefined) {
         return {
           itemIds: [],
@@ -78,11 +86,13 @@ export function saveEntryTool(graph: GraphClient, hasInvites: boolean): WriteToo
                 start: { dateTime: `${start}:00`, timeZone },
                 end: { dateTime: `${end}:00`, timeZone },
                 ...(place ? { location: { displayName: place } } : {}),
+                ...(mark ? { sensitivity: markFor(true) } : {}),
                 isOnlineMeeting: false,
                 transactionId: randomUUID(),
               });
-              const newId = await idOf(made);
-              return { itemIds: [newId], text: `The entry is in the calendar of "${account.alias}". Nobody else is on it.`, microsoftText: `Event ID: ${newId}` };
+              const newId = await idOf(made.clone());
+              const text = await withCheck(`The entry is in the calendar of "${account.alias}". Nobody else is on it.`, made, mark || undefined);
+              return { itemIds: [newId], text, microsoftText: `Event ID: ${newId}` };
             } catch (error) {
               throw new ToolFailure('Making the entry did not finish. It may or may not be there: look at the calendar before trying again.', reasonOf(error));
             }
@@ -95,7 +105,7 @@ export function saveEntryTool(graph: GraphClient, hasInvites: boolean): WriteToo
       if ('refused' in own) return own;
       const refusal = refusalFor(own, { body });
       if (refusal) return refusal;
-      const worked = workOut(own, { subject, start, end, time_zone: timeZone, place });
+      const worked = workOut(own, { subject, start, end, time_zone: timeZone, place, private: mark });
       if ('refused' in worked) return worked;
       const fields = { ...worked.fields, ...(body === undefined ? {} : { body: asText(body) }) };
       if (Object.keys(fields).length === 0) return NOTHING_CHANGES;
@@ -107,8 +117,9 @@ export function saveEntryTool(graph: GraphClient, hasInvites: boolean): WriteToo
           const now = await look();
           const changed = 'refused' in now ? now : refusalFor(now, { body });
           if (changed) throw new NotBegun(`${changed.refused} Nothing was done.`, changed.reason);
-          await changeOwn(graph, pass, now as KnownEvent, fields, 'Changing the entry did not finish. It may or may not be changed: look at the calendar before trying again.');
-          return { itemIds: [own.id], text: `The entry is changed. It is in the calendar of "${account.alias}", and nobody else is on it.` };
+          const answer = await changeOwn(graph, pass, now as KnownEvent, fields, 'Changing the entry did not finish. It may or may not be changed: look at the calendar before trying again.');
+          const text = `The entry is changed. It is in the calendar of "${account.alias}", and nobody else is on it.`;
+          return { itemIds: [own.id], text: await withCheck(text, answer, worked.fields.sensitivity === undefined ? undefined : mark) };
         },
       };
     },

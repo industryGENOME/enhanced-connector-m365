@@ -35,9 +35,9 @@ jobs:
           ref: ${{ inputs.ref }}
           persist-credentials: false
 
-      - name: Name the image after the repository and the commit
+      - name: Name the image after the repository, the version and the commit
         run: |
-          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:$(git rev-parse --short=12 HEAD)" >> "$GITHUB_ENV"
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:$(jq -er .version package.json)-$(git rev-parse --short=12 HEAD)" >> "$GITHUB_ENV"
 
       - name: Build
         run: |

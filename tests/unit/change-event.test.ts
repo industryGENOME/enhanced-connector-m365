@@ -237,3 +237,41 @@ test('T-M8: a change that may have been made says so, and nothing of the meeting
   expect(changes()).toHaveLength(1);
   expect(JSON.stringify([errors.mock.calls, auditRows(h)])).not.toMatch(/subject|anna|old|sample\.test/);
 });
+
+test('T-V1: the card shows the private mark before and after, only it is sent, and any other mark is named', async () => {
+  for (const [now, wanted, before, after] of [
+    ['normal', true, 'no', 'yes'],
+    ['private', false, 'yes', 'no'],
+    ['confidential', true, 'marked as confidential', 'yes'],
+    ['personal', false, 'marked as personal', 'no'],
+    [undefined, true, 'not given', 'yes'],
+  ] as const) {
+    const { change, open, changes } = await connectedOwn([ownMeeting({ sensitivity: now })]);
+    const card = await open(await change({ private: wanted }));
+    expect(card.text()).toMatch(new RegExp(`Private before\\s*${before}\\s*Private after\\s*${after}`));
+    expect(changes()).toEqual([]);
+    await card.press('Change');
+    expect(changes()).toEqual([{ what: PATCH, body: { sensitivity: wanted ? 'private' : 'normal' } }]);
+    expect(card.text()).toMatch(/^Meeting changed, /);
+    expect(card.told[0]).not.toContain('Microsoft does not show');
+  }
+  const { change, open } = await connectedOwn([ownMeeting({ sensitivity: 'private' })]);
+  expect(textOf(await change({ private: true }))).toContain('nothing to change');
+  expect(textOf(await change({ private: 'zz' }))).toBe('"private" must be true or false. Nothing was done.');
+  expect((await open(await change({ place: 'new place' }))).text()).not.toContain('Private');
+});
+
+test('T-V1: a mark that changed after the card stops it, and one that Microsoft did not take is told', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  const event = ownMeeting();
+  const own = await connectedOwn([event]);
+  const card = await own.open(await own.change({ place: 'new place' }));
+  changeSample(event, { sensitivity: 'private' });
+  await card.press('Change');
+  expect(card.text()).toMatch(/^Nothing was changed, /);
+  expect(own.changes()).toEqual([]);
+
+  const ignoring = ({ method }: OutboundCall) => (method === 'PATCH' ? Response.json({ id: 'a', sensitivity: 'normal' }) : undefined);
+  const { change, press } = await connectedOwn([ownMeeting()], { graph: ignoring });
+  expect(textOf(await press(keyOf(await change({ private: true })), 'send'))).toContain('Microsoft does not show that it is marked as private');
+});

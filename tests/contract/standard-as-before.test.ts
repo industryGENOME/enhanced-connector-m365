@@ -5,7 +5,7 @@ import { filesOnlyConfig, GRAPH, type Harness } from '../helpers.js';
 import { callNewer, FORM_AND_LINK, SENDING } from '../sample-box.js';
 import { callCard, CARD, keyOf } from '../sample-card.js';
 import { toolsFor } from '../sample-regulated.js';
-import { withoutVersion } from '../sample-earlier.js';
+import { withFirstNumber, withoutPrivate, withoutVersion } from '../sample-earlier.js';
 import { quiet } from '../sample-hostile.js';
 import { connectedMail } from '../sample-mail.js';
 import { withoutPictures } from '../sample-pictures.js';
@@ -31,7 +31,7 @@ test('T-X14: the standard copy lists the same tools with the same words as at th
   for (const [copy, options] of Object.entries(COPIES)) {
     const { h, token } = await connectedMail({ config: filesOnlyConfig(), ...options });
     for (const [app, capabilities] of [['card', CARD], ['older', undefined], ['box', FORM_AND_LINK]] as const) {
-      const tools = withoutVersion(withoutPictures(await toolsFor(h, token, capabilities)));
+      const tools = withoutPrivate(withoutVersion(withoutPictures(await toolsFor(h, token, capabilities))));
       const then = before[copy]?.[app] ?? {};
       if (app === 'card' || !('approvalCardEnabled' in options)) {
         expect(marksOf(tools), `${copy} ${app}`).toEqual(then);
@@ -46,7 +46,7 @@ test('T-X14: the standard copy lists the same tools with the same words as at th
 });
 
 const mask = (value: unknown) =>
-  `${JSON.stringify(value, null, 2)
+  `${withFirstNumber(JSON.stringify(value, null, 2))
     .replace(/[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}/g, 'UUID')
     .replace(/Request: [\w-]+/g, 'Request: ID')
     .replace(/approvals\/[\w-]+/g, 'approvals/ID')
